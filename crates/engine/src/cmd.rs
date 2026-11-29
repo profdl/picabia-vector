@@ -81,6 +81,7 @@ pub mod picabia_physics; // PICABIA: physics commands (registered below).
 pub mod place;
 pub mod plugin;
 pub(crate) mod plugin_call;
+pub mod plugin_generated;
 mod preflight;
 pub mod prefscmds;
 pub mod print;
@@ -409,6 +410,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(printpresets::specs());
         v.extend(printtiling::specs());
         v.extend(plugin::specs());
+        v.extend(plugin_generated::specs());
         v.extend(scripts::specs());
         v.extend(cut::specs());
         v.extend(halftone::specs());
@@ -857,11 +859,12 @@ pub(crate) const MAX_IMPORTED_PRESETS: usize = 1000;
 pub(crate) use addons::{DecodedImages, refresh_color_masks};
 /// Packaging Tools' blanks and the objects their print leaves out, for the Fold Preview window.
 pub use addons::{FoldAngles, fold_source, print_hidden, selection_fold_angles, selection_fold_lines};
+pub use colorcmds::{Backdrop, contrast_measure, contrast_pick_backdrop};
 /// Document Info's category titles, the Objects category's count labels, and how its image rows
 /// write a resolution and a number of bytes.
 pub use docinfo::{CATEGORIES, OBJECT_LABELS, byte_size, ppi_number};
 pub use docmenu::guide_indexes;
-pub(crate) use edit::{Unrecorded, settle_interaction, typing_in_progress};
+pub(crate) use edit::{Unrecorded, artboard_tool_picks, settle_interaction, typing_in_progress};
 pub(crate) use object::bounds_rewrite;
 pub(crate) use object::{keep_aligned_in, refresh_pixel_aligned};
 /// The rules `object.scale`, `object.reflect` and `object.shear` check their params with.
@@ -874,6 +877,8 @@ pub(crate) use vectorcraft_doc::range::parse_range;
 /// What the fill and stroke proxies read from the selected objects, kept with the selection
 /// ([`crate::doc_state::SelectionRecord`]).
 pub(crate) use paint::SelectionPaints;
+#[cfg(test)]
+pub(crate) use paint::{PAINTS_READ, WEIGHTS_READ};
 
 /// A date param in Unix seconds that defaults to the clock: `None` when absent (now, see
 /// [`clock_date`]), `Some(None)` for null (no date), else `Some(Some(seconds))`.
