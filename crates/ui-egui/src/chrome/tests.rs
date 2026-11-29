@@ -545,6 +545,8 @@ fn the_app_bar_keeps_its_right_hand_controls_an_item_gap_apart() {
     bar.frame(Vec::new()).frame(Vec::new());
     assert!(gap.get() > 0.0, "the item gap is read from the theme");
     let controls = ["Discord", "Search commands", "Choose a workspace"];
+    // PICABIA: Picabia's bar has no VectorCraft Discord button; the controls it does show keep the gap.
+    let controls: Vec<&str> = controls.into_iter().filter(|c| crate::picabia::SHOWS_DISCORD || *c != "Discord").collect();
     let rects: Vec<egui::Rect> = controls.iter().map(|c| bar.starting(c).unwrap_or_else(|| panic!("{c} shows")).rect).collect();
     for pair in rects.windows(2) {
         let between = pair[1].left() - pair[0].right();
