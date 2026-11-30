@@ -9,7 +9,9 @@ use craft_nightly::AppProfileSpec;
 
 use crate::prefs_dir::profile::{PORTABLE_DATA_DIR, PORTABLE_MARKERS};
 
-const STABLE_DIR_NAMES: [&str; 2] = ["VectorCraft", "vectorcraft"];
+// PICABIA: stable settings live in Picabia's own folders (`prefs_dir::picabia`), so fence them too.
+const STABLE_DIR_NAMES: [&str; 4] =
+    ["VectorCraft", "vectorcraft", crate::prefs_dir::picabia::CONFIG_DIR, crate::prefs_dir::picabia::CONFIG_DIR_LOWER];
 
 const FORBIDDEN_ENV_VARS: [&str; 2] = ["VECTORCRAFT_CONFIG_DIR", "VECTORCRAFT_NO_PREFS"];
 
@@ -129,9 +131,9 @@ mod tests {
     fn spec_preserves_vectorcraft_invariants() {
         let spec = app_profile_spec();
         assert_eq!(spec.app_id, "vectorcraft");
-        assert_eq!(spec.display_name, "VectorCraft");
+        assert_eq!(spec.display_name, vectorcraft_ui_egui::os_window::APP_NAME); // PICABIA: the stable identity is Picabia's
         assert_eq!(spec.stable_dir_names, &STABLE_DIR_NAMES);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.vectorcraft");
+        assert_eq!(spec.stable_package_id, vectorcraft_ui_egui::os_window::APP_ID); // PICABIA: the stable identity is Picabia's
         assert_eq!(spec.nightly_package_id, "ai.storyteller.vectorcraft.nightly");
         assert_eq!(spec.profile_root_env, None);
         assert_eq!(spec.forbidden_env_vars, &FORBIDDEN_ENV_VARS);
@@ -160,15 +162,15 @@ mod tests {
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {
-            assert!(roots.contains(&home.join(".var/app/ai.storyteller.vectorcraft")));
+            assert!(roots.contains(&home.join(".var/app").join(vectorcraft_ui_egui::os_window::APP_ID))); // PICABIA: Picabia's app id
             assert!(roots.contains(&PathBuf::from("/usr/bin/vectorcraft")));
             assert!(roots.contains(&PathBuf::from("/usr/local/bin/vectorcraft")));
             assert!(roots.contains(&PathBuf::from("/opt/vectorcraft")));
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(roots.contains(&home.join("Library/Preferences/ai.storyteller.vectorcraft.plist")));
-            assert!(roots.contains(&home.join("Library/Saved Application State/ai.storyteller.vectorcraft.savedState")));
+            assert!(roots.contains(&home.join(format!("Library/Preferences/{}.plist", vectorcraft_ui_egui::os_window::APP_ID)))); // PICABIA: Picabia's app id
+            assert!(roots.contains(&home.join(format!("Library/Saved Application State/{}.savedState", vectorcraft_ui_egui::os_window::APP_ID)))); // PICABIA: Picabia's app id
             assert!(roots.contains(&home.join("Applications/VectorCraft.app")));
             assert!(roots.contains(&PathBuf::from("/Applications/VectorCraft.app")));
         }
