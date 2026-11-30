@@ -315,15 +315,14 @@ impl ToneImage {
             return None;
         }
         let darkness = rgba
-            .chunks_exact(4)
-            .map(|px| match *px {
-                [r, g, b, a] => {
-                    let lum = (0.2126 * f32::from(r) + 0.7152 * f32::from(g) + 0.0722 * f32::from(b)) / 255.0;
-                    let d = (1.0 - lum) * (f32::from(a) / 255.0);
-                    // In 0..=255 before the cast (it saturates anyway).
-                    (d * 255.0).round().clamp(0.0, 255.0) as u8
-                }
-                _ => 0,
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|&[r, g, b, a]| {
+                let lum = (0.2126 * f32::from(r) + 0.7152 * f32::from(g) + 0.0722 * f32::from(b)) / 255.0;
+                let d = (1.0 - lum) * (f32::from(a) / 255.0);
+                // In 0..=255 before the cast (it saturates anyway).
+                (d * 255.0).round().clamp(0.0, 255.0) as u8
             })
             .collect();
         Some(ToneImage { width, height, darkness, place })
