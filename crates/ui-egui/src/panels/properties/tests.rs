@@ -130,6 +130,66 @@ fn one_clip_group_has_edit_clipping_path_and_edit_contents_at_the_top() {
     assert_eq!(selected(&panel), std::slice::from_ref(&mask), "Edit Clipping Path selects the clipping path");
 }
 
+/// Selecting a second object, and going back to one, draws the panel in one pass: the sections are measured for the
+/// new selection before they are placed, so the frame is not discarded and drawn again. The frame after each change
+/// and a frame with no change take one pass too.
+#[test]
+fn a_selection_change_draws_the_panel_in_one_pass() {
+    let mut app = new_app();
+    let (a, b) = (rect(&mut app, 20.0, 20.0, 40.0, 40.0), rect(&mut app, 120.0, 20.0, 60.0, 30.0));
+    app.run("select.set", json!({"ids": [a]})).unwrap();
+    let mut panel = Panel::new(app, show);
+    let passes = |panel: &mut Panel| {
+        let before = panel.ctx().cumulative_pass_nr();
+        panel.frame();
+        panel.ctx().cumulative_pass_nr() - before
+    };
+    panel.frame();
+    assert_eq!(passes(&mut panel), 1, "a settled frame");
+    for round in 0..2 {
+        for (what, ids) in [("select two", json!([a, b])), ("select one", json!([b])), ("select the other", json!([a]))] {
+            panel.app().run("select.set", json!({ "ids": ids })).unwrap();
+            assert_eq!(passes(&mut panel), 1, "{what}, round {round}");
+            assert_eq!(passes(&mut panel), 1, "the frame after {what}, round {round}");
+        }
+    }
+}
+
+/// The same selection changes in the whole window, with the Properties panel docked: each frame takes one pass, so
+/// the canvas and the other panels are drawn once.
+#[test]
+fn a_selection_change_draws_the_window_in_one_pass() {
+    let mut app = new_app();
+    let (a, b) = (rect(&mut app, 20.0, 20.0, 40.0, 40.0), rect(&mut app, 120.0, 20.0, 60.0, 30.0));
+    app.run("select.set", json!({"ids": [a]})).unwrap();
+    app.run("window.panel", json!({"panel": "properties"})).unwrap();
+    let ctx = crate::testing::ui_context();
+    let mut time = 0.0;
+    let mut passes = |app: &mut VectorcraftApp| {
+        time += 1.0 / 60.0;
+        let raw = egui::RawInput {
+            time: Some(time),
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 1000.0))),
+            focused: true,
+            ..Default::default()
+        };
+        let before = ctx.cumulative_pass_nr();
+        let _ = crate::testing::app_frame(app, &ctx, raw);
+        ctx.cumulative_pass_nr() - before
+    };
+    for _ in 0..4 {
+        passes(&mut app);
+    }
+    assert_eq!(passes(&mut app), 1, "a settled frame");
+    for round in 0..2 {
+        for (what, ids) in [("select two", json!([a, b])), ("select one", json!([b])), ("select the other", json!([a]))] {
+            app.run("select.set", json!({ "ids": ids })).unwrap();
+            assert_eq!(passes(&mut app), 1, "{what}, round {round}");
+            assert_eq!(passes(&mut app), 1, "the frame after {what}, round {round}");
+        }
+    }
+}
+
 /// Start Global Edit in Quick Actions starts it on the one selected path, the button then reads
 /// Stop Global Edit, and Escape stops it. Selected type has no Start Global Edit button.
 #[test]
@@ -179,6 +239,34 @@ fn global_edit_starting_closes_the_quick_action_options() {
     panel.frame();
     panel.frame();
     assert!(!panel.app().ui.properties_panel.global_edit_open && !panel.shows(&results), "the options stay closed once Global Edit stops");
+}
+
+/// The Global Edit Options are two groups, Match and On Artboards, and the Results line: the On Artboards caption is a
+/// stack gap below the Size option, and the Results line a stack gap below Include Objects On Canvas.
+#[test]
+fn global_edit_options_groups_are_a_stack_gap_apart() {
+    use craft::ui::contract::Role;
+    crate::i18n::set_current(crate::i18n::Lang::EN);
+    let stack = std::rc::Rc::new(std::cell::Cell::new(0.0));
+    let seen = std::rc::Rc::clone(&stack);
+    craft::ui::testing::Fixture::new(move |ui| seen.set(craft::ui::runtime::env::Env::of(ui).tokens.space.gap.stack)).frame(vec![]);
+    let stack = stack.get();
+    assert!(stack > 0.0, "the interface resolved its stack gap");
+    let mut app = new_app();
+    let a = rect(&mut app, 20.0, 20.0, 40.0, 40.0);
+    rect(&mut app, 200.0, 20.0, 40.0, 40.0);
+    app.run("select.set", json!({"ids": [a]})).unwrap();
+    let mut panel = Panel::new(app, super::appearance_section::global_edit_row);
+    panel.click("Global Edit Options");
+    let results = global_edit_results(2);
+    assert!(panel.shows(&results), "the options open");
+    let size = panel.rect_role("Size", Role::CHECK_BOX);
+    let caption = panel.rect_role("On Artboards", Role::LABEL);
+    let canvas = panel.rect_role("Include Objects On Canvas", Role::CHECK_BOX);
+    let line = panel.rect(&results);
+    let (above, below) = (caption.top() - size.bottom(), line.top() - canvas.bottom());
+    assert!(above >= stack - 0.5, "On Artboards is {above} below Size, under the stack gap {stack}");
+    assert!(below >= stack - 0.5, "Results is {below} below the last option, under the stack gap {stack}");
 }
 
 /// The options' Results count is found once per document revision, options and selected
@@ -1054,6 +1142,44 @@ fn quick_actions_follow_the_selection() {
             assert!(!offered.contains(command), "{case}: no {command} in {offered:?}");
         }
     }
+}
+
+/// The panel lists the Quick Actions once per change of what they depend on, not in every frame. It runs in a process
+/// of its own ([`crate::testing::in_own_process`]): what they depend on holds the menus' key, with the installed
+/// plug-ins' revision and the fonts' generation, which are the whole process's.
+#[test]
+fn quick_actions_are_listed_again_only_after_a_change() {
+    if !crate::testing::in_own_process("panels::properties::tests::quick_actions_are_listed_again_only_after_a_change") {
+        return;
+    }
+    let mut app = new_app();
+    // The scan of the installed fonts, which the app starts, changes the fonts' generation when it ends: wait for it.
+    vectorcraft_text::FontDb::global().family_list();
+    rect(&mut app, 10.0, 10.0, 40.0, 40.0);
+    rect(&mut app, 80.0, 10.0, 40.0, 40.0);
+    let ctx = crate::testing::ui_context();
+    let screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0)));
+    let mut time = 0.0;
+    let mut frame = |app: &mut VectorcraftApp| {
+        time += 0.05;
+        crate::testing::app_frame(app, &ctx, egui::RawInput { time: Some(time), screen_rect, ..Default::default() });
+    };
+    for _ in 0..3 {
+        frame(&mut app);
+    }
+    let lists = || QUICK_ACTION_LISTS.with(|n| n.get());
+    let shown = |app: &VectorcraftApp| app.ui.properties_panel.quick_actions.as_ref().map(|(_, a)| a.iter().map(|a| a.command).collect::<Vec<_>>());
+    assert!(shown(&app).is_some_and(|a| !a.contains(&"object.group")), "one object selected: no Group");
+    let before = lists();
+    frame(&mut app);
+    frame(&mut app);
+    assert_eq!(lists() - before, 0, "frames with nothing changed list no Quick Actions");
+    app.run("select.all", json!({})).unwrap();
+    let before = lists();
+    frame(&mut app);
+    frame(&mut app);
+    assert_eq!(lists() - before, 1, "a new selection lists them once");
+    assert!(shown(&app).is_some_and(|a| a.contains(&"object.group")), "two objects selected: Group");
 }
 
 /// A brushed stroke with a variable width: the Width Profile list lists only Uniform, which removes
