@@ -84,7 +84,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Layer Options…",
             ["Window", "Layers"],
             None,
-            "{ids?|id? (default: the highlighted rows, else the current layer), name? (with prefs.identifyObjectsBy xmlId: a valid XML ID, stored as the object name), visible?, locked?, template?, printable?, preview?, dimImages?: 0..100|false, color?: index 0..26|\"#rrggbb\"|preset name (a hex color with an alpha part, #rrggbbaa or #rgba, is an error)} Layer Options; rows that are not layers take name, visible and locked, and `ids` may name ruler guides (their `guide.list` id), which hide or lock on their own. Template on also locks the layer and dims its images to 50% (unless given); off unlocks it and stops dimming. A path directly in a Live Paint group can't take the name Face or Edge, which name the group's faces and edges, unless it has it already. One undo step",
+            "{ids?|id? (default: the highlighted rows, else the current layer), name? (with prefs.identifyObjectsBy xmlId: a valid XML ID, stored as the object name), visible?, locked?, template?, printable?, preview?, dimImages?: 0..100|false, color?: index 0..26|\"#rrggbb\"|preset name (a hex color with an alpha part, #rrggbbaa or #rgba, is an error)} Layer Options; rows that are not layers take name, visible and locked, and `ids` may name ruler guides (their `guide.list` id), which hide or lock on their own. Template on also locks the layer and dims its images to 50% (unless given); off unlocks it and stops dimming. A path directly in a Live Paint group can't take the name Face or Edge, which name the group's faces and edges, unless it has it already. One undo step, and none when every row already has every option given",
             has_doc,
             set_props
         ),
@@ -129,7 +129,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Reorder",
             [],
             None,
-            "{id, parent?: id (null = top level), index} put a row at `index` (0 = bottom) of `parent` (layers only at the top level or in layers; an Intertwine group takes and gives up members as layer.move does), deselecting every selected object left hidden or locked (the key object too); a Live Paint group or its paths take a row as layer.move does",
+            "{id, parent?: id (null = top level), index} put a row at `index` (0 = bottom) of `parent` (layers only at the top level or in layers; a path other than a clip group's or clipping layer's clipping path also goes into a shown, unlocked compound path and gives up its own paint (the compound path becomes pixel-aligned when the path or the compound path it leaves was), and an empty compound path takes the paint the first path that goes in was drawn with; a path that leaves a compound path for a layer or a group takes its paint and pixel alignment; an Intertwine group takes and gives up members as layer.move does), deselecting every selected object left hidden or locked (the key object too); a Live Paint group or its paths take a row as layer.move does",
             has_doc,
             move_node
         ),
@@ -398,6 +398,18 @@ fn apply_options(n: &mut Node, p: &Value, xml_id: bool) {
     if let (Some(v), None) = (lock, locked) {
         n.locked = v;
     }
+}
+
+/// Whether Layer Options `p` ([`apply_options`]) would change row `n`: its name, eye, lock or
+/// layer options.
+fn changes_options(n: &Node, p: &Value, xml_id: bool) -> bool {
+    let mut after = n.clone();
+    apply_options(&mut after, p, xml_id);
+    let options = |n: &Node| match &n.kind {
+        NodeKind::Layer { color, template, printable, preview, dim_images, .. } => Some((*color, *template, *printable, *preview, *dim_images)),
+        _ => None,
+    };
+    after.name != n.name || after.visible != n.visible || after.locked != n.locked || options(&after) != options(n)
 }
 
 /// Bad values in Layer Options params, as an error for `cmd`.
@@ -706,6 +718,17 @@ fn set_props(s: &mut Session, p: &Value) -> Result<Value> {
         let name = if xml_id { vectorcraft_doc::xml_id::to_object_name(v) } else { v.to_string() };
         super::buildcmds::check_part_name(&s.doc()?.doc, &ids, &name)?;
     }
+    // When every row already has every option given, the document and its undo history stay as
+    // they are.
+    let d = &s.doc()?.doc;
+    if ids.iter().all(|id| d.node(*id).is_some_and(|n| !changes_options(n, p, xml_id))) {
+        // Hidden or locked rows' art can't stay selected.
+        let flag = |k: &str| p.get(k).and_then(Value::as_bool);
+        if flag("visible") == Some(false) || flag("locked") == Some(true) || flag("template") == Some(true) {
+            s.select(|d, sel| sel.deselect_uneditable(d))?;
+        }
+        return ok();
+    }
     s.edit("Layer Options", |d, sel| {
         for id in &ids {
             apply_options(d.node_mut(*id).ok_or(EngineError::NoNode(*id))?, p, xml_id);
@@ -978,9 +1001,32 @@ fn move_node(s: &mut Session, p: &Value) -> Result<Value> {
     let index = p.get("index").and_then(Value::as_u64).map_or(usize::MAX, index);
     let d = &s.doc()?.doc;
     let n = d.node(id).ok_or(EngineError::NoNode(id))?;
-    if !accepts(d, parent, n) {
+    let compound = parent.and_then(|p| d.node(p)).filter(|p| matches!(p.kind, NodeKind::Compound { .. }));
+    if let Some(c) = compound {
+        if !matches!(n.kind, NodeKind::Path { guide: false, .. }) {
+            return Err(bad(C, "a compound path holds only paths"));
+        }
+        // A clip group's or clipping layer's clipping path stays where it is: without it, the
+        // next object up would become the clipping path.
+        if d.position(id).is_some_and(|(from, i, _)| i == 0 && from.and_then(|f| d.node(f)).is_some_and(Node::clips)) {
+            return Err(bad(C, "a clipping path does not go into a compound path; release the clipping mask first"));
+        }
+        if !d.is_editable(c.id) {
+            return Err(bad(C, "the compound path is hidden or locked"));
+        }
+    } else if !accepts(d, parent, n) {
         return Err(bad(C, "layers go only at the top level or in layers, objects in layers and groups"));
     }
+    // An empty compound path takes the paint of the first path that goes into it: the path's own,
+    // or the paint of the compound path it leaves, which is what painted it.
+    let from_compound = d.parent_of(id).and_then(|p| d.node(p)).filter(|p| matches!(p.kind, NodeKind::Compound { .. }));
+    let shown = from_compound.map_or(&n.appearance, |p| &p.appearance);
+    let paint = compound.filter(|c| c.children().is_some_and(Vec::is_empty)).map(|c| (c.id, shown.clone()));
+    let into = compound.map(|c| c.id);
+    let from_aligned = from_compound.is_some_and(|c| c.extras().pixel_aligned);
+    // A path that leaves a compound path for a layer or a group takes the compound path's paint and
+    // pixel alignment, as Release Compound Path gives them to its paths.
+    let out_of = from_compound.filter(|_| compound.is_none()).map(|c| (c.appearance.clone(), c.extras().pixel_aligned));
     if let Some(what) = super::intertwine::refused_in(d, parent, n) {
         return Err(bad(C, format!("{what} can't be intertwined")));
     }
@@ -990,6 +1036,36 @@ fn move_node(s: &mut Session, p: &Value) -> Result<Value> {
     let left = super::intertwine::groups_of(d, &[id]);
     s.edit(label, |d, sel| {
         d.move_node(id, parent, index)?;
+        if let Some((c, appearance)) = paint
+            && let Some(n) = d.node_mut(c)
+        {
+            n.appearance = appearance;
+        }
+        // A path in a compound path keeps no paint, live shape or pixel alignment of its own, as
+        // Make Compound Path leaves its paths; the compound path becomes pixel-aligned instead when
+        // the path was, or when the compound path it leaves was.
+        if let Some(c) = into {
+            let mut aligned = from_aligned;
+            if let Some(m) = d.node_mut(id) {
+                m.appearance = vectorcraft_doc::Appearance::default().into();
+                aligned |= std::mem::take(&mut m.extras_mut().pixel_aligned);
+                if let NodeKind::Path { live, .. } = &mut m.kind {
+                    *live = None;
+                }
+            }
+            if aligned && let Some(cn) = d.node_mut(c) {
+                cn.extras_mut().pixel_aligned = true;
+                super::object::snap_if_aligned(cn);
+            }
+        }
+        if let Some((appearance, aligned)) = out_of
+            && let Some(m) = d.node_mut(id)
+        {
+            m.appearance = appearance;
+            if aligned {
+                m.extras_mut().pixel_aligned = true;
+            }
+        }
         super::intertwine::settle_members(d, &[(id, from)], &left)?;
         live_paint.finish(d, sel, &[id])?;
         sel.prune(d);
