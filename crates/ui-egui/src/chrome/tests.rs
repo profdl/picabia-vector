@@ -454,7 +454,8 @@ fn the_app_bar_gives_up_its_right_hand_controls_in_order() {
     // In the order the bar gives them up; the search's name goes on with its chord.
     let controls = ["Discord", "Search commands", "Choose a workspace"];
     // PICABIA: Picabia's bar has no VectorCraft Discord button: it never shows, and the others keep their order.
-    assert!(bar.frame(Vec::new()).frame(Vec::new()).starting("Discord").is_none() || crate::picabia::SHOWS_DISCORD);
+    bar.frame(Vec::new()).frame(Vec::new());
+    assert!(!bar.names().iter().any(|n| n.starts_with("Discord")) || crate::picabia::SHOWS_DISCORD);
     let controls: Vec<&str> = controls.into_iter().filter(|c| crate::picabia::SHOWS_DISCORD || *c != "Discord").collect();
     let mut before: Option<Vec<bool>> = None;
     let mut search_widths = vec![];
