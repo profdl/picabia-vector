@@ -14,8 +14,8 @@ pub mod journal;
 pub mod link_watch;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod packs;
-pub mod plugin_events;
 pub mod picabia_stencil; // PICABIA: stencil sheets computed off the UI thread, kept for the renderer.
+pub mod plugin_events;
 pub mod schemas;
 pub mod steps;
 pub mod store;
