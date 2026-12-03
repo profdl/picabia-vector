@@ -141,6 +141,7 @@ fn the_appearance_panel_reports_its_open_rows() {
 #[test]
 fn capture_handle_pictures() {
     use crate::theme::Brightness;
+    // test-lint: allow env-gate-unset a picture dump for a person to look at: without a folder to write to there is nothing to do
     let Some(dir) = std::env::var_os("PICABIA_SHOTS").map(std::path::PathBuf::from) else { return };
     std::fs::create_dir_all(&dir).unwrap();
     let scenes = [
@@ -192,9 +193,8 @@ fn capture_handle_pictures() {
             harness.run_steps(4);
             let app = harness.state();
             let first = app.session.picabia_mod_handles(app.view_info()).and_then(|v| v.handles.first().map(|h| h.at));
-            if let Some(at) = first.map(|p| xf(app).to_screen(p)) {
-                harness.input_mut().events.push(egui::Event::PointerMoved(at));
-            }
+            let Some(at) = first.map(|p| xf(app).to_screen(p)) else { panic!("{name}: the row draws no handle") };
+            harness.input_mut().events.push(egui::Event::PointerMoved(at));
             harness.run_steps(4);
             let theme = if brightness == Brightness::Light { "light" } else { "dark" };
             harness.render().unwrap().save(dir.join(format!("c1-{name}-{theme}.png"))).unwrap();

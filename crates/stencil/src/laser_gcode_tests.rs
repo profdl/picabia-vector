@@ -475,7 +475,7 @@ fn random_sheets_always_give_safe_gcode() {
 /// Timing (`cargo test --release -p vectorcraft-stencil -- --ignored --nocapture gcode_timing`): a
 /// sheet of 2000 jagged contours, 100 segments each (200k segments).
 #[test]
-#[ignore]
+#[ignore = "timing, run on demand in release"]
 fn gcode_timing() {
     let mut cut = Vec::new();
     for i in 0..2000 {

@@ -650,6 +650,7 @@ pub(super) fn fill_status(link: &LaserLink, prof: &Machine, v: &mut Value) {
             "overflows": st.overflows,
             "maxRxUsed": st.max_rx_used,
             "resets": st.resets,
+            "reports": st.reports,
         });
     }
     // What blocks a start, and what to know.

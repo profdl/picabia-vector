@@ -193,13 +193,12 @@ fn refresh_computes_in_the_background() {
     assert!(ps::stencil_objects(&doc).contains(&g));
     ps::poll(&s, 0.0);
     assert!(ps::wait_idle(60.0));
-    // Another session's job can still be running (tests share the scheduler): poll until fresh.
-    for _ in 0..200 {
-        if ps::lookup(&doc, doc.node(g).unwrap()).is_some_and(|(_, f)| f) {
-            break;
-        }
+    // Another session's job can still be running (tests share the scheduler): refresh until
+    // fresh, waiting on the scheduler between tries.
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(4);
+    while !ps::lookup(&doc, doc.node(g).unwrap()).is_some_and(|(_, f)| f) && std::time::Instant::now() < until {
         ps::refresh(&doc, 0.0);
-        std::thread::sleep(std::time::Duration::from_millis(20));
+        ps::wait_idle(1.0);
     }
     assert!(ps::lookup(&doc, doc.node(g).unwrap()).unwrap().1);
 }
@@ -232,12 +231,14 @@ fn a_stencil_without_a_size_says_so() {
 /// Run the background refresh on `doc` until object `id` is fresh (at most a minute), then check
 /// that it stays so.
 fn settle(doc: &Arc<vectorcraft_doc::Document>, id: NodeId) {
-    for _ in 0..3000 {
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    loop {
         ps::refresh(doc, 0.0);
-        if ps::lookup(doc, doc.node(id).unwrap()).is_some_and(|(_, f)| f) {
+        if ps::lookup(doc, doc.node(id).unwrap()).is_some_and(|(_, f)| f) || std::time::Instant::now() > until {
             break;
         }
-        std::thread::sleep(std::time::Duration::from_millis(20));
+        // Wait on the scheduler: the refresh above started (or found) a background compute.
+        ps::wait_idle(1.0);
     }
     assert!(ps::lookup(doc, doc.node(id).unwrap()).unwrap().1, "never became fresh");
     // Nothing more to do for it: it stays fresh through another refresh.

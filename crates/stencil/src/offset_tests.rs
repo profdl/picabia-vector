@@ -475,7 +475,7 @@ fn traced_like(count: usize, n: usize) -> BezPath {
 /// Timing on ~300 jagged contours (`cargo test -p vectorcraft-stencil --release -- --ignored
 /// offset_timing --nocapture`).
 #[test]
-#[ignore]
+#[ignore = "timing, run on demand in release"]
 fn offset_timing() {
     let p = traced_like(300, 120);
     let elements = p.elements().len();

@@ -121,6 +121,7 @@ fn only_the_checklist_arms_the_laser() {
         }
     }
     assert_eq!(callers, ["src/picabia_laser_window/run.rs"]);
+    // test-lint: allow reads-source a safety audit of the source tree: the one place that may arm a real laser
     let run = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/picabia_laser_window/run.rs")).unwrap();
     assert_eq!(run.matches(".laser_execute_armed(").count(), 1, "once, in confirm");
 }
@@ -137,6 +138,7 @@ fn the_window_lists_only_the_simulator_and_says_real_ports_are_off() {
         assert!(text.contains("Real laser ports are off"), "{text}");
         assert!(!text.contains("Stop\n"), "no Stop before connecting: {text}");
     }
+    assert!(app.picabia.laser.ports.iter().any(|(p, _)| p == "sim"), "the simulator is listed: {:?}", app.picabia.laser.ports);
     assert!(app.picabia.laser.ports.iter().all(|(p, _)| p == "sim"), "{:?}", app.picabia.laser.ports);
 }
 

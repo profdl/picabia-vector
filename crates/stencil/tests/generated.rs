@@ -168,6 +168,7 @@ fn the_ring_island_is_held() {
     for mode in [StencilTieMode::Ties, StencilTieMode::Pattern] {
         let out = compute(&paints, &Stencil { tie_mode: mode, ..Stencil::default() }, BOUNDS).unwrap();
         assert_eq!(out.stats.islands, found, "{mode:?}");
+        assert_eq!(out.islands.len(), found, "{mode:?}: one entry per island");
         assert_eq!(out.stats.untied, 0, "{mode:?}: {:?} {:?}", out.stats, out.warnings);
         assert_eq!(floating(&out.cut), 0, "{mode:?}: nothing floats");
         assert!(out.islands.iter().all(|i| i.tied > 0 || i.pattern_held), "{mode:?}: {:?}", out.islands);

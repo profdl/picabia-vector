@@ -234,4 +234,7 @@ fn junk_never_panics() {
         sim.advance(rng.below(30));
         drain(&mut sim);
     }
+    // After all that junk a soft reset still brings the board back.
+    sim.receive(&[0x18]);
+    assert!(drain(&mut sim).iter().any(|l| l.starts_with("Grbl 1.1h")));
 }

@@ -297,6 +297,8 @@ fn without_expressions_the_evaluators_are_unchanged() {
     // An expression that gives each copy exactly what the ramp would.
     with.modifiers[1].set_props(&props(json!({"rotateExpr": "value * t"}))).unwrap();
     let (a, b) = (evaluate(&s, Rect::new(0.0, 0.0, 10.0, 10.0)), evaluate(&with, Rect::new(0.0, 0.0, 10.0, 10.0)));
+    assert_eq!(a.instances.len(), b.instances.len());
+    assert!(!a.instances.is_empty());
     for (x, y) in a.instances.iter().zip(&b.instances) {
         let (p, q) = (x.transform.as_coeffs(), y.transform.as_coeffs());
         assert!(p.iter().zip(q).all(|(u, v)| (u - v).abs() < 1e-9), "{p:?} vs {q:?}");

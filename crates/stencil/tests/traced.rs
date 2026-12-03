@@ -105,7 +105,7 @@ fn traced() -> Option<Vec<Paint>> {
 
 #[test]
 fn the_fixture_parses() {
-    let Some(paints) = traced() else { return };
+    let Some(paints) = traced() else { return }; // the owner's local fixture isn't on this machine (see the module docs)
     assert_eq!(paints.len(), 100, "85 paths, 12 rects, 3 circles");
     let bb = paints.iter().fold(Rect::ZERO, |b, p| b.union(p.path.bounding_box()));
     assert!((bb.width() - 920.0).abs() < 1.0 && (bb.height() - 752.0).abs() < 1.0, "{bb:?}");
@@ -117,7 +117,7 @@ fn the_fixture_parses() {
 
 #[test]
 fn the_traced_design_makes_a_sane_stencil() {
-    let Some(paints) = traced() else { return };
+    let Some(paints) = traced() else { return }; // the owner's local fixture isn't on this machine (see the module docs)
     let p = Stencil::default();
     let out = compute(&paints, &p, BOUNDS).unwrap();
     assert!(out.warnings.is_empty(), "{:?}", out.warnings);
@@ -177,7 +177,7 @@ fn floating(cut: &BezPath) -> usize {
 
 #[test]
 fn the_traced_design_has_no_floating_islands() {
-    let Some(paints) = traced() else { return };
+    let Some(paints) = traced() else { return }; // the owner's local fixture isn't on this machine (see the module docs)
     let gauze = compute(&paints, &Stencil { tie_mode: StencilTieMode::Gauze, ..Stencil::default() }, BOUNDS).unwrap();
     let found = gauze.stats.islands;
     assert!(found > 0, "the traced art has paper islands (the crescent in the swoosh): {:?}", gauze.stats);
@@ -185,6 +185,7 @@ fn the_traced_design_has_no_floating_islands() {
     for mode in [StencilTieMode::Ties, StencilTieMode::Pattern] {
         let out = compute(&paints, &Stencil { tie_mode: mode, ..Stencil::default() }, BOUNDS).unwrap();
         assert_eq!(out.stats.islands, found, "{mode:?}");
+        assert_eq!(out.islands.len(), found, "{mode:?}: one entry per island");
         assert_eq!(out.stats.untied, 0, "{mode:?}: {:?} {:?}", out.stats, out.warnings);
         assert_eq!(floating(&out.cut), 0, "{mode:?}: nothing floats");
         assert!(out.islands.iter().all(|i| i.tied > 0 || i.pattern_held), "{mode:?}: {:?}", out.islands);
@@ -227,7 +228,7 @@ fn report(name: &str, paints: &[Paint], bounds: Rect) {
 #[test]
 #[ignore = "timing: cargo test --release -p vectorcraft-stencil --test traced -- --ignored --nocapture"]
 fn timing() {
-    let Some(one) = traced() else { return };
+    let Some(one) = traced() else { return }; // the owner's local fixture isn't on this machine (see the module docs)
     report("traced.svg", &one, BOUNDS);
     // A 3 × 3 grid of it, judged on the repeat (the block is the whole design here: the worst case).
     let mut grid = Vec::new();
@@ -265,7 +266,7 @@ fn laser_input(p: &Stencil) -> Option<LaserInput> {
 #[test]
 fn the_traced_stencil_exports_for_the_laser() {
     let p = Stencil::default();
-    let Some(input) = laser_input(&p) else { return };
+    let Some(input) = laser_input(&p) else { return }; // the owner's local fixture isn't on this machine (see the module docs)
     let job = laser_job(&input, &LaserParams::default());
     assert_eq!(job.sheets.len(), 1, "330 mm sheet fits a 600 × 400 bed: {:?}", job.warnings);
     let s = &job.sheets[0];
@@ -280,6 +281,7 @@ fn the_traced_stencil_exports_for_the_laser() {
     assert!(job.sheets.len() >= 4, "{:?}", job.warnings);
     assert!(job.sheets.iter().all(|s| s.w_mm <= 200.0 && s.h_mm <= 200.0));
     // Optional look: LASER_OUT=dir writes the SVGs.
+    // test-lint: allow env-gate-unset an optional dump for a person to look at; every check above runs without it
     if let Ok(dir) = std::env::var("LASER_OUT") {
         let dir = std::path::Path::new(&dir);
         std::fs::write(dir.join("traced.svg"), laser_svg(&laser_job(&input, &LaserParams::default()).sheets[0], &LaserParams::default())).unwrap();
@@ -294,7 +296,7 @@ fn the_traced_stencil_exports_for_the_laser() {
 #[test]
 #[ignore = "timing: cargo test --release -p vectorcraft-stencil --test traced laser_timing -- --ignored --nocapture"]
 fn laser_timing() {
-    let Some(input) = laser_input(&Stencil::default()) else { return };
+    let Some(input) = laser_input(&Stencil::default()) else { return }; // the owner's local fixture isn't on this machine (see the module docs)
     let elements = input.cut.elements().len();
     let job = time(&format!("traced.svg laser_job, one sheet ({elements} cut elements)"), 10, || laser_job(&input, &LaserParams::default()));
     let points: usize = job.sheets.iter().flat_map(|s| s.cut.iter()).map(Vec::len).sum();

@@ -195,7 +195,9 @@ fn the_same_scene_simulates_to_the_same_document() {
         ex(&mut s, "physics.simulate", json!({}));
         vectorcraft_format::save(&s.doc().unwrap().doc, false)
     };
-    assert_eq!(run(), run());
+    let (first, second) = (run(), run());
+    assert!(!first.is_empty());
+    assert_eq!(first, second, "a second, independent run of the same scene");
 }
 
 /// Type, a placed image and a live shape land on the floor, turned and moved as Rotate and Move

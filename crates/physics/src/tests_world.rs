@@ -63,6 +63,7 @@ fn a_jelly_falls_rests_on_the_floor_and_keeps_its_size() {
         steps += 1;
     }
     let p = particles(&w, 0);
+    assert_eq!(p.len(), rest.rest.len(), "every particle is kept");
     let bottom = p.iter().map(|q| q.y).fold(f64::NEG_INFINITY, f64::max);
     assert!((bottom - BOARD.y1).abs() < 8.0, "rests on the floor: {bottom}");
     // Area kept within a fifth (no collapse, no blow-up).
@@ -141,6 +142,7 @@ fn seeking_back_replays_the_same_bits_with_pokes() {
     // Recording after seeking back drops what came after.
     s.seek(40);
     s.record(Event::Release);
+    assert_eq!(s.events().len(), 1, "only the new release is left: {:?}", s.events());
     assert!(s.events().iter().all(|(step, _)| *step <= 40));
 }
 

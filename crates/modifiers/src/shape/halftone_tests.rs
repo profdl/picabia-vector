@@ -458,11 +458,13 @@ fn junk_never_panics_and_stays_finite() {
     .into_iter()
     .map(|params| ScreenRow { params, image: None })
     .collect();
+    let mut seen = vec![];
     for p in &shapes_ {
         for row in &rows {
             for img in [None, Some(Ok(half_black(Rect::new(0.0, 0.0, 40.0, 40.0)))), Some(Err("gone".to_string()))] {
                 let (m, _) = screened_with(&node(p.clone(), black()), ScreenRow { image: img, ..row.clone() });
                 if let NodeKind::Path { path, .. } = &m.kind {
+                    seen.extend(path.subpaths.iter().flat_map(|s| &s.anchors).map(|a| a.p));
                     assert!(
                         path.subpaths
                             .iter()
@@ -473,4 +475,5 @@ fn junk_never_panics_and_stays_finite() {
             }
         }
     }
+    assert!(!seen.is_empty(), "some screened output had anchors to check");
 }

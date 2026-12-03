@@ -253,6 +253,7 @@ fn randomize_amounts_bind_per_copy() {
         {"id": "r", "kind": "randomize", "position": 50, "rotation": 0, "scale": 0, "bind": {"position": {"expr": "i * 0"}}}
     ]));
     let out = evaluate_in(&st, B, &NoTargets, &Scope::default());
+    assert_eq!(out.instances.len(), 3);
     assert!(out.instances.iter().all(|i| origin(i.transform) == Point::ZERO), "position 0 for every copy");
 }
 

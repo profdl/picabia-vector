@@ -175,9 +175,14 @@ fn spike_junk_sweep() {
     assert!(validated_panics.is_empty(), "{validated_panics:#?}");
 }
 
+/// A tuning knob of the budget runs: the environment variable `k`, or `d` when it is unset.
+fn knob(k: &str, d: f32) -> f32 {
+    std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d)
+}
+
 /// The budget scene: 20 jelly bodies of up to 400 particles and 200 rigid boxes in a walled box.
 fn budget_world() -> (SpikeWorld, usize) {
-    let env = |k: &str, d: f32| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+    let env = knob;
     let mut w = SpikeWorld::new();
     w.walls(24.0, 14.0);
     w.ip.soft_bodies.max_extra_substeps = env("SPIKE_SUBSTEPS", 4.0) as usize;
@@ -223,7 +228,7 @@ fn spike_step_cost() {
     let mut worst = 0.0f64;
     let t0 = Instant::now();
     let mut per_second = Vec::new();
-    let n: u32 = std::env::var("SPIKE_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(600);
+    let n = knob("SPIKE_STEPS", 600.0) as u32;
     for s in 0..n {
         let t = Instant::now();
         w.step(&mut pipeline);

@@ -342,6 +342,7 @@ fn many_islands_all_tied() {
     }
     let out = run(&shapes, &raw());
     assert_eq!(out.stats.islands, 64);
+    assert_eq!(out.islands.len(), 64);
     assert_held(&out);
     assert!(out.islands.iter().all(|i| i.tied >= 1), "{:?}", out.islands.iter().map(|i| i.tied).collect::<Vec<_>>());
 }

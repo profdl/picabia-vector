@@ -325,7 +325,7 @@ fn winding_is_zero_or_one_on_random_smooth_fields() {
 
 /// Timing for the perf note (`cargo test --release -p vectorcraft-modifiers -- --ignored perf`).
 #[test]
-#[ignore]
+#[ignore = "timing for the perf note, run on demand in release"]
 fn perf_one_million_cells() {
     let t = std::time::Instant::now();
     let g = Grid::sample(1001, 1001, Point::ZERO, 0.1, |p| (p.x * 0.7).sin() + (p.y * 0.9).cos()).unwrap();

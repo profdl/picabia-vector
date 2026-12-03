@@ -138,7 +138,7 @@ mod tests {
 
     /// Lists the real ports (never opens one). Ignored: depends on the machine.
     #[test]
-    #[ignore]
+    #[ignore = "lists this machine's real serial ports"]
     fn lists_ports() {
         for p in list_ports() {
             eprintln!("{} | {}", p.path, p.name);

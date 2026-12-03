@@ -200,7 +200,7 @@ mod tests {
         let blue = [0.1, 0.2, 0.9];
         let [_, c, h] = reference(blue, 0.0, 100.0, 0.0);
         assert_eq!(c, 0.4);
-        let out = shift_srgb(blue, OklchShift::new(0.0, 100.0, 0.0));
+        let out: [f32; 3] = shift_srgb(blue, OklchShift::new(0.0, 100.0, 0.0));
         let [_, _, oh] = oklch_of(out);
         let dh = (oh - h).abs().min(360.0 - (oh - h).abs());
         assert!(dh < 0.5, "hue {oh} vs {h}");

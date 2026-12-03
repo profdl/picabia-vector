@@ -57,6 +57,11 @@ fn connected(sim: Value) -> Session {
     s
 }
 
+/// The status reports the simulated machine has sent: one per status poll of the link.
+fn reports(v: &Value) -> u64 {
+    v["simStats"]["reports"].as_u64().unwrap()
+}
+
 fn job_state(v: &Value) -> &str {
     v["job"]["state"].as_str().unwrap_or("")
 }
@@ -306,12 +311,12 @@ fn pause_and_resume() {
     wait(&mut s, 10.0, "burning", |v| v["simStats"]["burnMm"].as_f64().unwrap() > 1.0);
     let v = ex(&mut s, "laser.pause", json!({}));
     assert_eq!(job_state(&v), "paused");
-    wait(&mut s, 5.0, "the hold", |v| v["state"] == "Hold");
-    std::thread::sleep(Duration::from_millis(150));
-    let held = wait(&mut s, 5.0, "the hold", |v| v["state"] == "Hold");
+    let first = wait(&mut s, 5.0, "the hold", |v| v["state"] == "Hold");
+    // A status report later the machine has come to rest in the hold.
+    let held = wait(&mut s, 5.0, "a report in the hold", |v| v["state"] == "Hold" && reports(v) > reports(&first));
     let moved = held["simStats"]["movedMm"].as_f64().unwrap();
-    std::thread::sleep(Duration::from_millis(150));
-    let later = st(&mut s);
+    // And another report later it still hasn't moved.
+    let later = wait(&mut s, 5.0, "another report in the hold", |v| reports(v) > reports(&held));
     assert_eq!(later["simStats"]["movedMm"].as_f64().unwrap(), moved, "nothing moves in a hold");
     assert_eq!(later["simStats"]["beamOnStillMs"], 0.0, "the beam is off in a hold");
     // Resuming a paused job lights the beam again: only the desktop app's window can.
@@ -339,8 +344,9 @@ fn stop_mid_job() {
     assert!(v["log"].as_array().unwrap().iter().any(|l| l == "> M5"), "M5 after the reset: {v}");
     let burnt = v["simStats"]["burnMm"].as_f64().unwrap();
     assert!(burnt < 4000.0, "stopped before the end: {v}");
-    std::thread::sleep(Duration::from_millis(100));
-    assert_eq!(st(&mut s)["simStats"]["burnMm"].as_f64().unwrap(), burnt, "nothing burns after the stop");
+    // A status report later (the link asks every 200 ms), nothing more has burnt.
+    let later = wait(&mut s, 5.0, "a report after the stop", |l| reports(l) > reports(&v));
+    assert_eq!(later["simStats"]["burnMm"].as_f64().unwrap(), burnt, "nothing burns after the stop");
     assert_eq!(st(&mut s)["simStats"]["beamOnTravelMm"], 0.0);
     // The next job may start.
     start(&mut s, job(20));
@@ -502,6 +508,7 @@ fn only_the_laser_window_may_arm() {
                 if name != "target" && !name.starts_with('.') {
                     stack.push(p);
                 }
+                // test-lint: allow reads-source a safety audit of the source tree: which code may light or move a real laser
             } else if name.ends_with(".rs") && std::fs::read_to_string(&p).unwrap().contains("laser_execute_armed(") {
                 hits.push(p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/"));
             }
@@ -563,6 +570,7 @@ fn only_the_laser_window_moves_a_real_machine() {
                 if name != "target" && !name.starts_with('.') {
                     stack.push(p);
                 }
+                // test-lint: allow reads-source a safety audit of the source tree: which code may light or move a real laser
             } else if name.ends_with(".rs") && std::fs::read_to_string(&p).unwrap().contains("laser_execute_person(") {
                 hits.push(p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/"));
             }

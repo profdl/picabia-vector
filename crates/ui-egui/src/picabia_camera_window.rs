@@ -405,14 +405,15 @@ mod tests {
     }
 
     fn wait_streaming(app: &mut VectorcraftApp) {
-        for _ in 0..250 {
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        loop {
             let st = app.run("camera.status", json!({})).unwrap();
             if st["phase"] == "streaming" && st["frames"].as_u64().unwrap_or(0) > 1 {
                 return;
             }
+            assert!(std::time::Instant::now() < until, "the simulated camera didn't stream: {st}");
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
-        panic!("the simulated camera didn't stream");
     }
 
     #[test]
