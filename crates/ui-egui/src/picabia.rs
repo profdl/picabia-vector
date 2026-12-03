@@ -42,6 +42,9 @@ pub const APP_ID: &str = "org.picabia.Picabia";
 pub const REPO_URL: &str = "https://github.com/profdl/picabia-vector";
 /// The app Picabia is built on.
 pub const UPSTREAM_NAME: &str = "VectorCraft";
+/// VectorCraft's stable package and window id (`os_window::APP_ID` is Picabia's). The nightly
+/// profile spec (`apps/vectorcraft/src/profile_root.rs`) fences VectorCraft's stable install with it.
+pub const UPSTREAM_APP_ID: &str = "ai.storyteller.vectorcraft";
 /// VectorCraft's source code.
 pub const UPSTREAM_URL: &str = "https://github.com/storytold/vectorcraft";
 /// Where Picabia's releases are published (Help ▸ Check for Updates opens it).

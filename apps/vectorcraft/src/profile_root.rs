@@ -38,9 +38,9 @@ const PROFILE_FOLDERS: [&str; 18] = [
 pub fn app_profile_spec() -> AppProfileSpec {
     AppProfileSpec {
         app_id: vectorcraft_ui_egui::os_window::SETTINGS_APP_ID,
-        display_name: vectorcraft_ui_egui::os_window::APP_NAME,
+        display_name: vectorcraft_ui_egui::picabia::UPSTREAM_NAME, // PICABIA: os_window's stable name is Picabia's
         stable_dir_names: &STABLE_DIR_NAMES,
-        stable_package_id: vectorcraft_ui_egui::os_window::APP_ID,
+        stable_package_id: vectorcraft_ui_egui::picabia::UPSTREAM_APP_ID, // PICABIA: os_window's stable id is Picabia's
         nightly_package_id: vectorcraft_ui_egui::os_window::NIGHTLY_PACKAGE_ID,
         profile_root_env: None,
         forbidden_env_vars: &FORBIDDEN_ENV_VARS,
@@ -81,7 +81,7 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>, exe: Optio
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var").join("app").join(vectorcraft_ui_egui::os_window::APP_ID));
+            roots.push(home.join(".var").join("app").join(vectorcraft_ui_egui::picabia::UPSTREAM_APP_ID)); // PICABIA: upstream id
         }
         for entry in ["/usr/bin/vectorcraft", "/usr/local/bin/vectorcraft", "/opt/vectorcraft"] {
             roots.push(PathBuf::from(entry));
@@ -92,8 +92,8 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>, exe: Optio
     {
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences").join(format!("{}.plist", vectorcraft_ui_egui::os_window::APP_ID)));
-            roots.push(library.join("Saved Application State").join(format!("{}.savedState", vectorcraft_ui_egui::os_window::APP_ID)));
+            roots.push(library.join("Preferences").join(format!("{}.plist", vectorcraft_ui_egui::picabia::UPSTREAM_APP_ID))); // PICABIA: upstream id
+            roots.push(library.join("Saved Application State").join(format!("{}.savedState", vectorcraft_ui_egui::picabia::UPSTREAM_APP_ID))); // PICABIA: upstream id
             roots.push(home.join("Applications").join("VectorCraft.app"));
         }
         roots.push(PathBuf::from("/Applications/VectorCraft.app"));
