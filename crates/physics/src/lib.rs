@@ -28,6 +28,7 @@
 //! suit artboard-sized scenes. Gravity defaults to 9.81 m/s² down the page.
 
 #![forbid(unsafe_code)]
+#![doc(test(attr(forbid(unsafe_code))))]
 
 pub mod mesh;
 pub mod pose;

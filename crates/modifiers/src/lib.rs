@@ -59,6 +59,7 @@
 //! [`MAX_INSTANCES_PER_NODE`] before allocating (the stages that fit are kept, with a warning);
 //! non-finite or huge params are clamped by [`evaluate`].
 #![forbid(unsafe_code)]
+#![doc(test(attr(forbid(unsafe_code))))]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 pub mod bind;

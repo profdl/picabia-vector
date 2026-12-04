@@ -23,6 +23,7 @@
 //! feed hold, then soft reset (which purges the machine's buffer and turns the laser off), then
 //! `M5` once the machine is back. An error or alarm during a job stops it the same way.
 #![forbid(unsafe_code)]
+#![doc(test(attr(forbid(unsafe_code))))]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 pub mod codes;

@@ -22,6 +22,7 @@
 //! - [`ssdp`]: finding cameras on a network (the M-SEARCH request and reading the answers).
 //! - `net` (native only): the real transport over `std::net`, and SSDP discovery.
 #![forbid(unsafe_code)]
+#![doc(test(attr(forbid(unsafe_code))))]
 
 mod controller;
 pub mod frame;
