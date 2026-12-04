@@ -411,7 +411,7 @@ fn run_ui_part3(app: &mut VectorcraftApp, id: &str, p: &Value) -> Option<Result<
 }
 
 /// UI commands, part 4.
-fn run_ui_part4(app: &mut VectorcraftApp, id: &str, _p: &Value) -> Option<Result<Value, String>> {
+fn run_ui_part4(app: &mut VectorcraftApp, id: &str, p: &Value) -> Option<Result<Value, String>> {
     let flag = |b: &mut bool| {
         *b = !*b;
         Ok(json!(*b))
@@ -422,6 +422,8 @@ fn run_ui_part4(app: &mut VectorcraftApp, id: &str, _p: &Value) -> Option<Result
         id if let Some(v) = crate::panels::align::align_to_command(id) => crate::panels::align::run_align_to(app, v),
         "view.gradientAnnotator" => flag(&mut app.ui.view.gradient_annotator),
         "view.livePaintGaps" => flag(&mut app.ui.view.live_paint_gaps),
+        "view.curvatureComb" if !(p.is_null() || p.as_object().is_some_and(|m| m.is_empty())) => Err("view.curvatureComb takes no parameters".into()),
+        "view.curvatureComb" => flag(&mut app.ui.view.curvature_comb),
         "view.modifierCopyOutlines" => flag(&mut app.ui.view.modifier_copy_outlines), // PICABIA
         "effect.last" => match app.last_effect.clone() {
             Some((e, params)) => crate::dialogs::effect::open_last(app, &e, params),

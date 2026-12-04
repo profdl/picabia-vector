@@ -410,6 +410,9 @@ pub struct ViewFlags {
     /// Preview Color.
     #[serde(default)]
     pub live_paint_gaps: bool,
+    /// View → Show/Hide Curvature Comb: draw the curvature comb of the selected paths.
+    #[serde(default)]
+    pub curvature_comb: bool,
     /// PICABIA: View → Show/Hide Modifier Copy Outlines: a faint outline on each of a selected
     /// object's modifier copies (off: the selection outline stays on the object itself).
     #[serde(default)]
@@ -447,6 +450,7 @@ impl Default for ViewFlags {
             text_threads: true,
             gradient_annotator: true,
             live_paint_gaps: false,
+            curvature_comb: false,
             modifier_copy_outlines: false,
             hidden_chars: false,
             auto_spell_check: false,
@@ -737,6 +741,10 @@ pub struct UiState {
     /// Edit › Find Next goes on from while the dialog is closed. Not saved.
     #[serde(skip)]
     pub last_find: Option<serde_json::Value>,
+    /// The open Find and Replace dialog's `action` field, the button `ui.dialog.confirm` presses
+    /// ([`crate::dialogs::find_replace::dialog_method`]); `None` is `find`. Not saved.
+    #[serde(skip)]
+    pub find_action: Option<String>,
     /// The notes of the last open that gave any, or of the last save or export, with the status
     /// text that names the first of them: hovering that text lists them when there are several.
     /// Not saved.
@@ -1535,6 +1543,7 @@ impl Default for UiState {
             status_sets: 0,
             replace_font_warning: None,
             last_find: None,
+            find_action: None,
             status_notes: None,
             startup_notes: Vec::new(),
             status_kept: None,
