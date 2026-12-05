@@ -257,6 +257,7 @@ fn many_copies_share_the_anchor_cap() {
     );
     let (copies, notes) = super::shaped_copies(&node(rect(Rect::new(0.0, 0.0, 100.0, 100.0))), &out);
     assert!(notes.is_empty(), "{notes:?}");
+    assert_eq!(copies.len(), 1000, "one shape a copy");
     let total: usize = copies.iter().map(|c| c.path_data().unwrap().anchor_count()).sum();
     assert!(total <= MAX_GEOMETRY_ANCHORS, "{total}");
     assert!(copies.iter().all(|c| c.path_data().unwrap().anchor_count() > 4), "still deformed, in coarser pieces");

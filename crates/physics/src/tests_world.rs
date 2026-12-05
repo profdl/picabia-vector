@@ -379,6 +379,7 @@ fn a_thick_self_colliding_cloth_keeps_its_length_and_folds_without_overlapping()
             w.step();
         }
         let p = particles(&w, 0);
+        assert_eq!(p.len(), mesh.rest.len(), "every particle has a pose");
         let len: f64 = p.windows(2).map(|q| (q[1] - q[0]).hypot()).sum();
         assert!(len < rest_len * 1.1, "keeps its length: {len:.0} vs {rest_len:.0}");
         assert!(p.iter().all(|q| q.y > 300.0), "falls to the floor rather than standing: {p:?}");

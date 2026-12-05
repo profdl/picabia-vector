@@ -465,6 +465,7 @@ fn junk_never_panics_and_stays_finite() {
                 let (m, _) = screened_with(&node(p.clone(), black()), ScreenRow { image: img, ..row.clone() });
                 if let NodeKind::Path { path, .. } = &m.kind {
                     seen.extend(path.subpaths.iter().flat_map(|s| &s.anchors).map(|a| a.p));
+                    // test-lint: allow all-unguarded junk may screen to nothing; `seen` below checks some output had anchors
                     assert!(
                         path.subpaths
                             .iter()

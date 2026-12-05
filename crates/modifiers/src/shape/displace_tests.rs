@@ -399,6 +399,7 @@ fn a_lone_mirror_displaces_both_halves_fully_and_radial_stays_symmetric() {
     for mode in ["spatial", "radial"] {
         let (out, pts) = copies_of(json!([{"id": "m", "kind": "mirror"}, {"id": "d", "kind": "displace", "mode": mode, "amplitude": 40}]));
         assert_eq!(pts.len(), 2);
+        assert_eq!(out.instances.len(), 2, "{mode}: the copy and its mirror");
         assert!(out.instances.iter().all(|i| out.ramp_position(i).is_none()));
         // The unreflected half moved (the ramp would have left a first copy alone).
         let first = out.instances.iter().position(|i| i.transform == vectorcraft_geom::Affine::IDENTITY).unwrap();

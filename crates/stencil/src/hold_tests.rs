@@ -179,6 +179,7 @@ fn spread_keeps_ties_apart() {
     let close = run(&paints, &Stencil { tie_spread: false, ..raw() });
     assert_held(&close);
     let bs = bars(&close);
+    assert_eq!(bs.len(), 2, "{bs:?}");
     assert!(bs.iter().all(|b| b.x1 < 24.0), "both on the shortest gaps: {bs:?}");
     let spread = run(&paints, &raw());
     assert_held(&spread);

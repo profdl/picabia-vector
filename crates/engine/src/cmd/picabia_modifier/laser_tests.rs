@@ -417,7 +417,9 @@ fn any_objects_export_as_gcode() {
     ex(&mut s, "select.set", json!({"ids": [inner.0]}));
     ex(&mut s, "object.hide", json!({}));
     let r5 = ex(&mut s, "laser.gcode", json!({"ids": [outer.0, inner.0], "data": true}));
-    assert!(op_moves(&decode(&r5["files"][0]), 1000).iter().all(|&(x, _)| (x - 18.0 * mpu).abs() > 0.01));
+    let cuts = op_moves(&decode(&r5["files"][0]), 1000);
+    assert!(!cuts.is_empty(), "the visible outline is still cut: {r5}");
+    assert!(cuts.iter().all(|&(x, _)| (x - 18.0 * mpu).abs() > 0.01));
 }
 
 #[test]

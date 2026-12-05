@@ -236,6 +236,7 @@ fn jitter_moves_each_anchor_out_by_a_seeded_amount() {
     assert_ne!(jitter_start(42, 1), jitter_start(42, 2));
     // Along x: only x moves.
     let x = moved(&Displace { direction: DisplaceDirection::X, ..p }, &c);
+    assert!(!c.anchors.is_empty() && x.subpaths[0].anchors.len() == c.anchors.len(), "one anchor each");
     assert!(c.anchors.iter().zip(&x.subpaths[0].anchors).all(|(a, b)| a.p.y == b.p.y && b.p.x >= a.p.x));
 }
 
