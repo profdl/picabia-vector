@@ -24,6 +24,9 @@ macro_rules! tl {
 }
 
 pub mod addons;
+/// Agents in the open window through the ArtCraft Launcher's switch (desktop).
+#[cfg(not(target_arch = "wasm32"))]
+pub mod agents;
 pub mod background;
 mod brand;
 pub mod canvas;
@@ -53,6 +56,7 @@ pub mod icon_data;
 pub mod icons;
 pub mod io;
 pub mod keymap;
+pub mod language_packs;
 pub mod layout_migration;
 pub mod menus;
 pub mod opening;
@@ -138,7 +142,7 @@ pub use caches::{CacheKey, CanvasCache, LivePaintGapsCache, Perf, PlacedKey, Pri
 #[cfg(test)]
 pub(crate) use services::browsable_url;
 pub use services::{DownloadFn, ExistsFn, Inbox, ReadFn, SaveStreamFn, SaveWriteFn, ScreenDensity, ScreenPpi, Services, WriteFn};
-pub use ui_fonts::ui_fonts;
+pub use ui_fonts::{configure_ui_fonts, ui_fonts};
 
 pub struct VectorcraftApp {
     pub session: Session,
@@ -188,6 +192,14 @@ pub struct VectorcraftApp {
     pub(crate) channel: Option<ControlChannel>,
     /// A `ui.pointer` or `ui.tool.select` held until the synthetic input sent before it reached the tool.
     deferred_control: Option<ControlRequest>,
+    /// The dialog that the request [`control::handle`] answered last set with `action: "confirm"`, when that confirm
+    /// filed the dialog's held OK: its reply shows it as `dialog` ([`control::HeldConfirm`]).
+    pub(crate) held_set: Option<serde_json::Value>,
+    /// The libraries hidden before the request [`control::handle`] answered last ran, when its confirm filed a
+    /// dialog's held OK: its reply hides them as well as those hidden when it is sent ([`control::HeldConfirm`]).
+    pub(crate) held_before: control::Hiding,
+    /// The confirms whose replies wait for the app's answer to a dialog's held OK.
+    pub(crate) held_confirms: Vec<control::HeldConfirm>,
     /// Where a control-channel Rotate View drag began, kept between its requests.
     pub(crate) control_rotate_press: Option<control::RotateViewPress>,
     /// The `ui.pointer` replies that wait for the edit their gesture started on another thread.
@@ -245,8 +257,8 @@ pub struct VectorcraftApp {
     pub(crate) original_editor: original_editor::Draft,
     /// The screen colour picker: the pick in progress and where its colour goes.
     pub(crate) screen_pick: craft::color_ui::ui::ScreenPick,
-    /// The font catalog's watch for fonts installed or removed while the app runs.
-    pub(crate) font_watch: Option<craft::font_catalog::Watch>,
+    /// The font database's watch for fonts installed or removed while the app runs.
+    pub(crate) font_watch: Option<vectorcraft_text::FontWatch>,
     /// Set by [`Self::font_watch`] when it found fonts installed or removed, until the documents' fonts are scanned
     /// again for them.
     pub(crate) fonts_changed: std::sync::Arc<std::sync::atomic::AtomicBool>,
@@ -264,8 +276,13 @@ pub struct VectorcraftApp {
     pub trace_runs: trace_runs::TraceRuns,
     /// PICABIA: the Laser window's and the Stencil window's state ([`picabia_ui`]).
     pub picabia: picabia_ui::PicabiaUi,
+    /// The Concept to Vector panel's settings and its run off the UI thread ([`panels::concept_vector`]).
+    pub concept_runs: panels::concept_vector::ConceptRuns,
     /// Retype's search of the installed fonts, off the UI thread ([`retype_runs`]).
     pub retype_runs: retype_runs::RetypeRuns,
+    /// Language packs: the Preferences page's and the missing-pack bar's state ([`language_packs`]). The web has none.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) language_packs: language_packs::Runtime,
     /// Data Recovery's timer and startup question ([`recovery`]).
     pub recovery: recovery::Timer,
     /// The Close, Close All or Quit in progress, which asks about each unsaved document in turn.
@@ -352,6 +369,13 @@ pub struct VectorcraftApp {
     /// (`--automation-read-root`, `--automation-write-root`); `None`: anywhere. See
     /// [`Self::with_automation_roots`].
     automation_roots: Option<Arc<AutomationRoots>>,
+    /// The files the OS dropped in a pass that carried injected input, while the drag session holds them: every pass
+    /// until the session lets them go, the one that delivers them included, is confined to the automation roots as well
+    /// ([`Self::ui`]).
+    confined_drop: Option<Arc<craft::ui::runtime::drag::OsFiles>>,
+    /// The agents link while the ArtCraft Launcher's switch may let agents in ([`Self::with_agents`]).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) agents: Option<Box<agents::Agents>>,
     /// The plug-in install the approval dialog asks about, kept out of the dialog's fields, which
     /// `ui.dialog.set` writes.
     pub(crate) pending_plugin_install: Option<dialogs::plugin::PendingInstall>,
