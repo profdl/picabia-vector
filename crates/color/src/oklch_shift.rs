@@ -218,7 +218,7 @@ mod tests {
     #[test]
     fn junk_shifts_never_panic() {
         for s in [f64::NAN, f64::INFINITY, -1e300, 1e300] {
-            let out = shift_srgb([0.3, 0.6, 0.1], OklchShift::new(s, s, s));
+            let out: [f32; 3] = shift_srgb([0.3, 0.6, 0.1], OklchShift::new(s, s, s));
             assert!(out.iter().all(|v| v.is_finite() && (0.0..=1.0).contains(v)), "{out:?}");
         }
         let out = shift_srgb([f32::NAN, 0.0, 2.0], OklchShift::new(10.0, 0.0, 0.0));

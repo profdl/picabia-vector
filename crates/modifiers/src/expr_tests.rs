@@ -317,5 +317,7 @@ fn randomize_amounts_follow_expressions() {
     assert_eq!(out.instances[4].transform, plain.instances[4].transform, "t = 1: the field's own amount");
     // Out-of-range results are clamped, never negative or huge.
     let s = arrayed(json!({"kind": "randomize", "scale": 0.5, "scaleExpr": "-1e300 * i"}));
-    assert!(evaluate(&s, Rect::new(0.0, 0.0, 10.0, 10.0)).instances.iter().all(|i| i.transform.is_finite()));
+    let clamped = evaluate(&s, Rect::new(0.0, 0.0, 10.0, 10.0)).instances;
+    assert_eq!(clamped.len(), out.instances.len(), "every copy kept");
+    assert!(clamped.iter().all(|i| i.transform.is_finite()));
 }

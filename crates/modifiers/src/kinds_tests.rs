@@ -216,9 +216,10 @@ fn per_copy_stages_vary_every_copy_wherever_they_sit() {
         }
     }
     // The order of a per-copy row among the arrays doesn't change the result.
-    let a = eval(json!([rand.clone(), lin.clone()]));
-    let b = eval(json!([lin, rand]));
-    assert!(a.instances.iter().zip(&b.instances).all(|(x, y)| close(x.transform, y.transform)));
+    let a = eval(json!([rand.clone(), lin.clone()])).instances;
+    let b = eval(json!([lin, rand])).instances;
+    assert!(a.len() >= 4 && a.len() == b.len(), "{} vs {} copies", a.len(), b.len());
+    assert!(a.iter().zip(&b).all(|(x, y)| close(x.transform, y.transform)));
 }
 
 #[test]

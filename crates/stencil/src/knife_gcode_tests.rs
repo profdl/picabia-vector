@@ -183,6 +183,7 @@ fn a_gentle_corner_gets_a_chord_and_the_turn_sets_g2_or_g3() {
     assert_eq!(arcs.len(), 1, "only the 60° corner swivels: {m:?}");
     // On the sheet (y down) the second corner turns right; flipped to Y up it is clockwise.
     assert_eq!(arcs[0].g, 2);
+    assert!(m.iter().any(|m| m.z == -0.2 && m.g != 0), "the score line is cut: {m:?}");
     assert!(m.iter().all(|m| m.z == -0.2 || m.g == 0), "score lines at the score depth");
 }
 
