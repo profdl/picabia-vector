@@ -81,9 +81,6 @@ pub struct CanvasCache {
     /// The Hand, Zoom and Rotate View tools the Space key and its chords lend the canvas, between
     /// passes; the tool adapter takes it out for its call and puts it back.
     pub momentary: Option<craft::ui::canvas::Momentary>,
-    /// The keys down when the held momentary command started; empty while none is held or when none started it.
-    /// Temporary, with `tool_adapter::end_missed_momentary` (craft-libs#5056).
-    pub momentary_keys: Vec<craft::keymap::Key>,
     pub hand: Option<craft::ui::canvas::HandTool>,
     /// The selected Zoom tool keeps its press and drag rectangle between canvas passes.
     pub zoom_tool: Option<craft::ui::canvas::ZoomTool>,
@@ -108,6 +105,9 @@ pub struct CanvasCache {
     /// [`CacheKey::plugins`] by document uid, with the plug-in revision
     /// ([`vectorcraft_render::effects::plugin_revision`]) it was last checked at.
     pub plugin_keys: std::collections::HashMap<u64, (u64, u64)>,
+    /// [`CacheKey::fonts`] by document uid, with the layout inputs
+    /// ([`vectorcraft_text::shared_layout_inputs`]) it was last checked at.
+    pub font_keys: std::collections::HashMap<u64, (u64, u64)>,
     /// [`CacheKey::placed`] by document uid ([`canvas::raster::placed_key`]).
     pub placed_keys: std::collections::HashMap<u64, PlacedKey>,
     /// The view the canvas last drew and when it last changed (egui's input time): while it moves,
@@ -160,6 +160,14 @@ pub struct CanvasCache {
     pub(crate) global_edit_count: Option<(crate::panels::properties::GlobalEditKey, usize)>,
     /// The selected live shape's angle, for (document uid, revision, kind of shape).
     pub shape_angle: Option<ShapeAngleCache>,
+    /// The shape-wide edit target, for (document uid, revision).
+    pub(crate) shape_edit_target: Option<((u64, u64), egui::IdSalt)>,
+    /// The corners a live shape's Corner Radius field sets, as one hash, for (document uid,
+    /// File › Revert count, revision).
+    pub(crate) radius_corners: Option<((u64, u64, u64), u64)>,
+    /// The selected live rectangles the per-corner fields set, as one hash, for (document uid,
+    /// File › Revert count, revision).
+    pub(crate) selected_rectangles: Option<((u64, u64, u64), u64)>,
     /// The Image Trace presets, for the session's preset revision.
     pub(crate) trace_presets: Option<(u64, Arc<crate::panels::image_trace::PresetList>)>,
     /// What the Image Trace panel traces, for (document uid, revision).
@@ -308,6 +316,13 @@ pub struct SymbolInstances {
     /// One of them has a scale, rotation or shear that Reset Transformation would change; measured
     /// on the first read.
     pub transformed: Option<bool>,
+    /// The names of the symbols they are instances of, each once and sorted; found on the first
+    /// read.
+    pub names: Option<Vec<String>>,
+    /// The symbol the selected objects share when every one is a symbol instance, blank when they
+    /// are instances of different symbols, and `None` inside when nothing is selected or one is not
+    /// an instance; found on the first read.
+    pub shared: Option<Option<String>>,
 }
 
 /// [`CanvasCache::print_tiling`]: the print tiling of (document uid, revision).
@@ -344,6 +359,9 @@ pub struct CacheKey {
     pub interacting: bool,
     /// A tool's drag on the canvas is in progress ([`vectorcraft_render::RenderOptions::dragging`]).
     pub dragging: bool,
+    /// A 3D and Materials panel control's drag is previewing a change
+    /// ([`vectorcraft_render::RenderOptions::three_d_draft`]).
+    pub three_d_draft: bool,
     pub zoom: f64,
     pub cx: f64,
     pub cy: f64,
@@ -374,6 +392,12 @@ pub struct CacheKey {
     /// which the document drew a plug-in effect ([`vectorcraft_render::draws_plugin_effects`]): a
     /// frame drawn before it draws those effects as the plug-ins installed then did. 0 until then.
     pub plugins: u64,
+    /// The fonts and hyphenation exceptions ([`vectorcraft_text::shared_layout_inputs`]) of their
+    /// last change after which the document showed a placed document
+    /// ([`vectorcraft_render::draws_placed_documents`]), whose file's type a frame drawn before it
+    /// draws in the fonts there were then ([`canvas::raster::font_key`]). 0 until then. The
+    /// document's own type is redrawn through the edits Type › Refresh Font List makes to it.
+    pub fonts: u64,
     /// View › Pixel Preview: the document pixels rendered (x0, y0, x1, y1), one per point, shown
     /// with hard edges. None: the art is rendered for the screen.
     pub pixel: Option<[i64; 4]>,

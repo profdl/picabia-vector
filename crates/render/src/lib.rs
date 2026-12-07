@@ -48,7 +48,7 @@ pub use effects::stroke::width_outline;
 pub use fx::pinned_appearance_for_geometry_edit;
 pub use images::{IMAGE_CACHE_MAX, image_cache_bytes, installed_memory, newly_undecodable, set_image_cache_budget};
 pub use live::expand_live;
-pub use pattern::render_pattern_swatch;
+pub use pattern::{render_pattern_swatch, render_pattern_swatch_words};
 pub use vectorcraft_effects as effects;
 pub use vello_cpu;
 
@@ -175,6 +175,9 @@ pub struct Renderer {
     shape_of: usize,
     /// The art drawn for objects with effects that apply through it (see `fx::has_object_fx`).
     fx_arts: FrameCache<usize, FxArtEntry>,
+    /// Whether the art in `fx_arts` and `measured` was made with [`RenderOptions::three_d_draft`]:
+    /// the 3D effects' art there is let go when the option changes ([`Renderer::draft_three_d`]).
+    three_d_draft: bool,
     /// The art of objects with object effects made to measure them ([`Renderer::bounds_of`]) and
     /// not drawn yet, by the object's address, with the object and the key of what it read from
     /// outside the object when it was made (`None`: nothing): drawing one keeps it in `fx_arts`
@@ -310,10 +313,11 @@ use frame::{
 #[cfg(test)]
 use frame::{OFFSCREEN_PIXELS, Slices};
 pub use geometry::region_pixels;
+pub use node_checks::draws_placed_documents;
 pub use node_checks::draws_plugin_effects;
-use node_checks::holds_plugin_effect;
 #[cfg(test)]
 use node_checks::painted_items;
+use node_checks::{holds_placed_document, holds_plugin_effect};
 pub use options::{AntiAlias, ISOLATION_DIM, MAX_RASTER_PIXELS, MAX_RASTER_SIDE, RenderOptions, Rendered, raster_size, supersample_factor};
 pub(crate) use paint::blend_mode;
 use paint::fill_rule;
