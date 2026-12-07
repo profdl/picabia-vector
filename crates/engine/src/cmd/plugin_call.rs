@@ -860,6 +860,7 @@ mod tests {
     fn every_command_is_reviewed() {
         // PICABIA: and Picabia's lists.
         for list in [reviewed::ALLOWED, reviewed::DENIED, picabia::ALLOWED, picabia::DENIED] {
+            assert!(list.len() >= 2, "a reviewed list too short to check its order"); // PICABIA: an order check needs two ids.
             assert!(list.windows(2).all(|w| w[0] < w[1]), "a reviewed list is out of order or names a command twice");
         }
         // PICABIA: an id in Picabia's lists counts as in upstream's.

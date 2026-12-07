@@ -464,16 +464,13 @@ fn junk_never_panics_and_stays_finite() {
             for img in [None, Some(Ok(half_black(Rect::new(0.0, 0.0, 40.0, 40.0)))), Some(Err("gone".to_string()))] {
                 let (m, _) = screened_with(&node(p.clone(), black()), ScreenRow { image: img, ..row.clone() });
                 if let NodeKind::Path { path, .. } = &m.kind {
-                    seen.extend(path.subpaths.iter().flat_map(|s| &s.anchors).map(|a| a.p));
-                    assert!(
-                        path.subpaths
-                            .iter()
-                            .flat_map(|s| &s.anchors)
-                            .all(|a| a.p.is_finite() || p.subpaths.iter().flat_map(|s| &s.anchors).any(|b| !b.p.is_finite()))
-                    );
+                    // Each anchor with whether its input already held a non-finite point.
+                    let junk = p.subpaths.iter().flat_map(|s| &s.anchors).any(|b| !b.p.is_finite());
+                    seen.extend(path.subpaths.iter().flat_map(|s| &s.anchors).map(|a| (a.p, junk)));
                 }
             }
         }
     }
     assert!(!seen.is_empty(), "some screened output had anchors to check");
+    assert!(seen.iter().all(|&(q, junk)| q.is_finite() || junk), "{seen:?}");
 }

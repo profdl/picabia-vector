@@ -259,6 +259,7 @@ fn many_copies_share_the_anchor_cap() {
     assert!(notes.is_empty(), "{notes:?}");
     let total: usize = copies.iter().map(|c| c.path_data().unwrap().anchor_count()).sum();
     assert!(total <= MAX_GEOMETRY_ANCHORS, "{total}");
+    assert!(!copies.is_empty());
     assert!(copies.iter().all(|c| c.path_data().unwrap().anchor_count() > 4), "still deformed, in coarser pieces");
     // A path already over its share keeps its anchors (each segment one piece).
     let big = SubPath::polyline(&(0..300).map(|i| Point::new(f64::from(i), f64::from(i % 7))).collect::<Vec<_>>(), false);
