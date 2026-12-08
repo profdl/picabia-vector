@@ -3,12 +3,12 @@
 
 use std::sync::Arc;
 
+use craft_geom::kurbo::{Affine, BezPath, Rect, Shape};
+use craft_geom::{FillRule, PathData, shapes};
 use serde_json::json;
 use vectorcraft_color::{Color, GradientPaint, Paint as Fill};
 use vectorcraft_doc::appearance::{AppearanceItem, FillLayer, StrokeAlign, StrokeLayer};
 use vectorcraft_doc::{Appearance, Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::kurbo::{Affine, BezPath, Rect, Shape};
-use vectorcraft_geom::{FillRule, PathData, shapes};
 use vectorcraft_modifiers::Stencil;
 
 use crate::{compute, gather};

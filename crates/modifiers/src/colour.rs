@@ -13,8 +13,8 @@
 //! [`crate::Output::colours`]); whoever builds the copies recolours them
 //! ([`vectorcraft_color::oklch_shift`]).
 
+use craft_geom::Point;
 use vectorcraft_color::oklch_shift::OklchShift;
-use vectorcraft_geom::Point;
 
 use crate::bind::{PerCopy, PerCopyExpr};
 use crate::eval::{ArrayStage, Instance};

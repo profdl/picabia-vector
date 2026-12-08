@@ -5,7 +5,7 @@
 //! the dots the previous stamp printed.
 
 use crate::ops::BoolOp;
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Shape, Vec2};
+use craft_geom::kurbo::{BezPath, Point, Rect, Shape, Vec2};
 use vectorcraft_modifiers::Stencil;
 
 use crate::rings;

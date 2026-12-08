@@ -24,7 +24,7 @@
 
 use crate::ops::split_subpaths;
 use crate::ops::{BoolOp, StrokeJoin};
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Shape, Vec2};
+use craft_geom::kurbo::{BezPath, Point, Rect, Shape, Vec2};
 
 use crate::rings;
 

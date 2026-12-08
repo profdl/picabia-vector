@@ -8,7 +8,7 @@
 //! An amount with a per-copy expression (`positionExpr`…, see [`crate::expr`]) is the
 //! expression's value for that instance (`value` = the field), clamped to the field's range.
 
-use vectorcraft_geom::{Affine, Vec2};
+use craft_geom::{Affine, Vec2};
 
 use super::rng::Stream;
 use super::{Clamp, Ctx, Stage, StageResult};

@@ -21,8 +21,8 @@
 
 use std::fmt::Write as _;
 
+use craft_geom::kurbo::{Point, Rect};
 use serde_json::{Map, Value};
-use vectorcraft_geom::kurbo::{Point, Rect};
 
 use crate::knife_gcode::{Head, KnifeParams};
 use crate::laser::LaserSheet;

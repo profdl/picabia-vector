@@ -12,10 +12,10 @@ use craft::ui::canvas::{CanvasSpace, canvas_space};
 use craft::ui::canvas_controls::SelectionOutline;
 use craft::ui::contract::{Access, Common, Component, Cx, Input, MeasureCx, PaintUi, Props as _, Role, Show as _};
 use craft::ui::style::{ComponentStyle, DataColor, Metrics, StyleCx};
+use craft_geom::{Affine, BezPath};
 use egui::{Pos2, Stroke, vec2};
 use vectorcraft_doc::{Document, Node, NodeKind, SymbolBoxes};
 use vectorcraft_engine::DocState;
-use vectorcraft_geom::{Affine, BezPath};
 use vectorcraft_modifiers::Guide;
 
 use super::outline::{ViewHides, c32, node_outline};
@@ -271,7 +271,7 @@ fn paint_handles(p: &egui::Painter, xf: &CanvasView, v: &vectorcraft_engine::cmd
                 let pts: Vec<Pos2> = (0..=CIRCLE_STEPS)
                     .map(|k| {
                         let a = k as f64 / CIRCLE_STEPS as f64 * std::f64::consts::TAU;
-                        xf.to_screen(*center + vectorcraft_geom::Vec2::new(a.cos(), a.sin()) * *radius)
+                        xf.to_screen(*center + craft_geom::Vec2::new(a.cos(), a.sin()) * *radius)
                     })
                     .collect();
                 if pts.iter().all(|q| q.is_finite()) {
@@ -318,9 +318,9 @@ mod handle_tests;
 mod tests {
     use std::sync::Arc;
 
+    use craft_geom::{Rect, shapes};
     use vectorcraft_color::Paint;
     use vectorcraft_doc::{Appearance, Document, Node};
-    use vectorcraft_geom::{Rect, shapes};
 
     #[test]
     fn hovering_an_arrayed_object_outlines_every_copy() {
@@ -334,7 +334,7 @@ mod tests {
         let id = d.insert(Some(l), 0, n).unwrap();
         let n = Arc::new(d.node(id).unwrap().clone());
         let copies = super::copy_outline_paths(&d, &n, &outline, Default::default());
-        let xs: Vec<f64> = copies.iter().map(|bp| vectorcraft_geom::Shape::bounding_box(bp).x0).collect();
+        let xs: Vec<f64> = copies.iter().map(|bp| craft_geom::Shape::bounding_box(bp).x0).collect();
         assert_eq!(xs, [40.0, 80.0], "the two copies besides the object");
     }
 
@@ -343,8 +343,8 @@ mod tests {
     /// placed-bitmap generation (where a range with no bitmaps made in it repaints nothing).
     #[test]
     fn a_stencil_sheet_computed_since_the_frame_shown_renders_the_whole_frame() {
+        use craft_geom::Affine;
         use serde_json::json;
-        use vectorcraft_geom::Affine;
 
         use crate::VectorcraftApp;
         use crate::caches::CacheKey;

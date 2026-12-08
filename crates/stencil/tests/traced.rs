@@ -20,7 +20,7 @@ mod fixture;
 use std::collections::HashMap;
 use std::time::Instant;
 
-use vectorcraft_geom::kurbo::{Affine, BezPath, Circle, Point, Rect, Shape, Vec2};
+use craft_geom::kurbo::{Affine, BezPath, Circle, Point, Rect, Shape, Vec2};
 use vectorcraft_modifiers::{Repeat, Stencil, StencilLimitMode, StencilTieMode};
 use vectorcraft_stencil::ops::split_subpaths;
 use vectorcraft_stencil::{LaserInput, LaserParams, Paint, compute, compute_repeat, laser_job, laser_svg, mm_per_unit, test_card, visible_regions};
@@ -152,7 +152,7 @@ fn floating(cut: &BezPath) -> usize {
         let mut last: Option<Point> = None;
         for el in s.elements() {
             let p = match el {
-                vectorcraft_geom::kurbo::PathEl::MoveTo(p) | vectorcraft_geom::kurbo::PathEl::LineTo(p) => *p,
+                craft_geom::kurbo::PathEl::MoveTo(p) | craft_geom::kurbo::PathEl::LineTo(p) => *p,
                 _ => continue,
             };
             if let Some(l) = last {

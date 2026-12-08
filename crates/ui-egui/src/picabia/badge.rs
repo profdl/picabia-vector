@@ -27,7 +27,7 @@ const GAP: f32 = 8.0;
 const HEIGHT: f32 = 18.0;
 
 /// One badge's object, its visual bounds and its number of rows.
-type Badge = (NodeId, vectorcraft_geom::Rect, usize);
+type Badge = (NodeId, craft_geom::Rect, usize);
 
 /// The stacked selected objects with their bounds and rows (none past [`MAX_BADGES`]), kept until
 /// the document or the selection changes (keyed without copying the selection).

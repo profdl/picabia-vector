@@ -10,7 +10,7 @@
 //! cost nothing). Each run costs one sweep. No arrangement (`faces()`) is built.
 
 use crate::ops::BoolOp;
-use vectorcraft_geom::kurbo::{BezPath, Rect, Shape};
+use craft_geom::kurbo::{BezPath, Rect, Shape};
 
 use crate::{MAX_POINTS, Paint, rings};
 

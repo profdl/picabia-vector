@@ -22,7 +22,7 @@
 //! stencil's clean-up runs three offsets per sheet and its tests pin this band construction.
 
 use crate::ops::StrokeJoin;
-use vectorcraft_geom::kurbo::{BezPath, PathEl, Point, Shape, Vec2};
+use craft_geom::kurbo::{BezPath, PathEl, Point, Shape, Vec2};
 
 use crate::ops::{PathOpsError, binary, finite, simplify};
 
@@ -244,7 +244,7 @@ fn rings(path: &BezPath, tolerance: f64) -> Vec<Vec<Point>> {
             cur.clear();
         }
     };
-    vectorcraft_geom::kurbo::flatten(path.iter(), tolerance, |el| match el {
+    craft_geom::kurbo::flatten(path.iter(), tolerance, |el| match el {
         PathEl::MoveTo(p) => {
             finish(&mut cur);
             cur.push(p);

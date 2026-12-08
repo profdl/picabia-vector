@@ -4,9 +4,9 @@
 //! `modifier.stencilTestCard` cuts them, each with the material's saved operation settings and the
 //! connected machine's `$30`. Nothing is written or remembered here.
 
+use craft_geom::kurbo::Rect;
 use serde_json::Value;
 use vectorcraft_doc::NodeId;
-use vectorcraft_geom::kurbo::Rect;
 use vectorcraft_modifiers::StencilMaterial;
 
 use super::laser::{bad, card_setup, get, stencil_material, stencil_sheets};

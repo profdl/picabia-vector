@@ -14,7 +14,7 @@ mod stencil;
 mod transform_each;
 mod wallpaper;
 
-use vectorcraft_geom::{Affine, Point, Rect};
+use craft_geom::{Affine, Point, Rect};
 
 use crate::eval::{Guide, Instance};
 use crate::model::ModifierKind;

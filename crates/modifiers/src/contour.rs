@@ -20,7 +20,7 @@
 //! - Every segment runs with the inside on its right (on screen, y down). A crossing is shared by
 //!   the two cells either side of its edge, one leaving it, one arriving, so the segments link into
 //!   closed rings with nothing left over. Outer boundaries come out clockwise on screen (positive
-//!   [`vectorcraft_geom::SubPath::signed_area`]) and holes counter-clockwise, so even-odd and
+//!   [`craft_geom::SubPath::signed_area`]) and holes counter-clockwise, so even-odd and
 //!   non-zero fill draw the same thing.
 //! - Repeated points and points on a straight line between their neighbours are dropped; rings that
 //!   enclose no area are dropped.
@@ -32,7 +32,7 @@
 
 use std::fmt;
 
-use vectorcraft_geom::{FillRule, PathData, Point, SubPath};
+use craft_geom::{FillRule, PathData, Point, SubPath};
 
 /// The most cells a grid may have (`(cols - 1) × (rows - 1)`).
 pub const MAX_CELLS: usize = 1_000_000;
@@ -161,7 +161,7 @@ pub struct Ring {
 
 impl Ring {
     /// The signed area (shoelace formula): positive clockwise on screen (y down), as
-    /// [`vectorcraft_geom::SubPath::signed_area`] counts it.
+    /// [`craft_geom::SubPath::signed_area`] counts it.
     pub fn signed_area(&self) -> f64 {
         let n = self.points.len();
         let mut a = 0.0;

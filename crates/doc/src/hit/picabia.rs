@@ -12,7 +12,7 @@
 use std::cell::RefCell;
 use std::sync::{Arc, OnceLock};
 
-use vectorcraft_geom::{Affine, Point};
+use craft_geom::{Affine, Point};
 
 use super::{Hit, HitOptions};
 use crate::{Node, NodeId, SymbolBoxes};
@@ -37,7 +37,7 @@ pub struct CopyHooks {
     pub shaped: fn(&SymbolBoxes, &Node) -> Option<Arc<Node>>,
     /// A stencil object's sheet: clicked anywhere on it, as the object. `true`: the sheet is all
     /// it draws (a sheet was computed); `false`: its design (or copies) draws, also clicked.
-    pub sheet: fn(&SymbolBoxes, &Node) -> Option<(vectorcraft_geom::Rect, bool)>,
+    pub sheet: fn(&SymbolBoxes, &Node) -> Option<(craft_geom::Rect, bool)>,
 }
 
 static HOOKS: OnceLock<CopyHooks> = OnceLock::new();
@@ -101,7 +101,7 @@ pub(super) fn copies(symbols: &SymbolBoxes, n: &Node) -> Option<Arc<Node>> {
 
 /// Whether a marquee `r` touches `n` through its copies or, for a stencil, its sheet (anywhere on
 /// it, as a click); `None`: `n` has neither, test it as usual. `touch` tests the copies' group.
-pub(super) fn touches(symbols: &SymbolBoxes, n: &Node, r: vectorcraft_geom::Rect, touch: &dyn Fn(&Node) -> bool) -> Option<bool> {
+pub(super) fn touches(symbols: &SymbolBoxes, n: &Node, r: craft_geom::Rect, touch: &dyn Fn(&Node) -> bool) -> Option<bool> {
     let h = HOOKS.get()?;
     if !(h.has)(n) || plain(n.id) {
         return None;
@@ -152,7 +152,7 @@ pub(super) fn hit(
     // draws, that is the answer; otherwise its design (or copies) is tried next.
     if let Some((r, only)) = (h.sheet)(symbols, c) {
         let paper = crate::Appearance::basic(vectorcraft_color::Paint::solid(vectorcraft_color::Color::BLACK), vectorcraft_color::Paint::None, 0.0);
-        let mut sheet = Node::path(c.id, vectorcraft_geom::PathData::from_bezpath(&vectorcraft_geom::kurbo::Shape::to_path(&r, 0.1)), paper);
+        let mut sheet = Node::path(c.id, craft_geom::PathData::from_bezpath(&craft_geom::kurbo::Shape::to_path(&r, 0.1)), paper);
         (sheet.visible, sheet.locked) = (c.visible, c.locked);
         let holder = Node::group(c.id, vec![Arc::new(sheet)]);
         let found = try_at(&holder, p, opt);

@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, FillRule, PathData, Point, Rect, shapes};
 use serde_json::{Value, json};
 use vectorcraft_doc::color::{Color, Gradient, GradientKind, GradientPaint, GradientStop, Paint};
 use vectorcraft_doc::{Appearance, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Affine, FillRule, PathData, Point, Rect, shapes};
 
 use super::{GeometryOp, ScreenRow, Shaper, shaped_copies};
 use crate::model::{ModifierKind, Screen, SpotShape, ToneSource};
@@ -220,7 +220,7 @@ fn a_detailed_outline_stays_within_the_band_and_work_caps() {
     }
     pts.push(Point::new(teeth as f64 * 0.01, 400.0));
     pts.push(Point::new(0.0, 400.0));
-    let comb = PathData::new(vec![vectorcraft_geom::SubPath::polyline(&pts, true)]);
+    let comb = PathData::new(vec![craft_geom::SubPath::polyline(&pts, true)]);
     let slots = super::halftone::band_slots(&comb, FillRule::NonZero, 0.05).unwrap();
     assert!(slots <= super::MAX_BAND_ENTRIES, "{slots}");
     // Screened at 1 lpi (few cells, so it passes the anchor estimate): over the segment cap for
@@ -240,7 +240,7 @@ fn a_detailed_outline_stays_within_the_band_and_work_caps() {
     }
     pts.push(Point::new(450.0, 300.0));
     pts.push(Point::new(0.0, 300.0));
-    let comb = PathData::new(vec![vectorcraft_geom::SubPath::polyline(&pts, true)]);
+    let comb = PathData::new(vec![craft_geom::SubPath::polyline(&pts, true)]);
     let n = node(comb, black());
     let t = std::time::Instant::now();
     let (m, notes) = screened(&n, json!([{"id": "s", "kind": "screen", "lpi": 4, "tone": "fixed", "amount": 50}]));
@@ -254,7 +254,7 @@ fn a_detailed_outline_stays_within_the_band_and_work_caps() {
             Point::new(150.0 + 140.0 * a.cos(), 150.0 + 140.0 * a.sin())
         })
         .collect();
-    let n = node(PathData::new(vec![vectorcraft_geom::SubPath::polyline(&poly, true)]), black());
+    let n = node(PathData::new(vec![craft_geom::SubPath::polyline(&poly, true)]), black());
     let (m, notes) = screened(&n, json!([{"id": "s", "kind": "screen", "tone": "fixed", "amount": 50}]));
     assert!(notes.is_empty(), "{notes:?}");
     assert!((inked(&m) / (std::f64::consts::PI * 140.0 * 140.0) - 0.5).abs() < 0.03);
@@ -445,8 +445,8 @@ fn junk_never_panics_and_stays_finite() {
         shapes::rectangle(Rect::new(0.0, 0.0, 0.0, 0.0)),
         shapes::rectangle(Rect::new(0.0, 0.0, 1e-9, 50.0)),
         shapes::rectangle(Rect::new(-1e7, -1e7, -1e7 + 30.0, -1e7 + 30.0)),
-        PathData::new(vec![vectorcraft_geom::SubPath::polyline(&[Point::new(0.0, 0.0), Point::new(f64::NAN, 3.0), Point::new(9.0, 9.0)], true)]),
-        PathData::new(vec![vectorcraft_geom::SubPath::polyline(&[Point::new(0.0, 0.0), Point::new(50.0, 50.0)], false)]),
+        PathData::new(vec![craft_geom::SubPath::polyline(&[Point::new(0.0, 0.0), Point::new(f64::NAN, 3.0), Point::new(9.0, 9.0)], true)]),
+        PathData::new(vec![craft_geom::SubPath::polyline(&[Point::new(0.0, 0.0), Point::new(50.0, 50.0)], false)]),
         shapes::ellipse(Rect::new(0.0, 0.0, 40.0, 40.0)),
     ];
     let rows: Vec<ScreenRow> = [

@@ -3,7 +3,7 @@
 //! island is reported held that still floats.
 
 use crate::ops::BoolOp;
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Vec2};
+use craft_geom::kurbo::{BezPath, Point, Rect, Vec2};
 use vectorcraft_modifiers::{Stencil, StencilPatternWhere, StencilTieMode};
 
 use crate::Island;

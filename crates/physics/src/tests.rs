@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
+use craft_geom::{Anchor, PathData, Point, Rect, SubPath, Vec2, shapes};
 use serde_json::json;
 use vectorcraft_doc::{Appearance, Node, NodeId};
-use vectorcraft_geom::{Anchor, PathData, Point, Rect, SubPath, Vec2, shapes};
 
 use crate::settings::{BodyType, ColliderType, Settings};
 use crate::shape::{body_shape, convex_parts, simplify};
@@ -22,14 +22,14 @@ fn walls() -> SimParams {
     SimParams { walls: Some(BOARD), ..SimParams::default() }
 }
 
-fn moved_rect(r: Rect, a: Option<vectorcraft_geom::Affine>) -> Rect {
+fn moved_rect(r: Rect, a: Option<craft_geom::Affine>) -> Rect {
     let a = a.unwrap_or_default();
     let pts = [Point::new(r.x0, r.y0), Point::new(r.x1, r.y0), Point::new(r.x1, r.y1), Point::new(r.x0, r.y1)].map(|p| a * p);
     pts.iter().fold(Rect::from_points(pts[0], pts[0]), |r, p| r.union_pt(*p))
 }
 
 /// The bounds of `b`'s outline points moved by `a`.
-fn moved_outline(b: &BodyInput, a: Option<vectorcraft_geom::Affine>) -> Rect {
+fn moved_outline(b: &BodyInput, a: Option<craft_geom::Affine>) -> Rect {
     let a = a.unwrap_or_default();
     let pts: Vec<Point> = b.shape.all_points().into_iter().map(|p| a * p).collect();
     pts.iter().fold(Rect::from_points(pts[0], pts[0]), |r, p| r.union_pt(*p))

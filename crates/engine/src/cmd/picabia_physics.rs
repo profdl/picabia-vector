@@ -8,9 +8,9 @@
 
 use std::collections::HashSet;
 
+use craft_geom::{Rect, Vec2};
 use serde_json::{Map, Value, json};
 use vectorcraft_doc::{Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Rect, Vec2};
 use vectorcraft_physics::mesh::{MAX_PARTICLES_PER_RUN, SoftMesh};
 use vectorcraft_physics::pose::Pose;
 use vectorcraft_physics::world::{World, WorldBody, WorldParams, moves};
@@ -254,7 +254,7 @@ pub(crate) struct Gathered {
 /// The pin `pin` of a soft body whose rest mesh is `mesh` and whose object's bounds are `b`: the
 /// nearest particle to its place.
 fn pin_particle(mesh: &SoftMesh, b: Rect, pin: &vectorcraft_physics::Pin) -> Option<u32> {
-    let at = vectorcraft_geom::Point::new(b.x0 + pin.u * b.width(), b.y0 + pin.v * b.height());
+    let at = craft_geom::Point::new(b.x0 + pin.u * b.width(), b.y0 + pin.v * b.height());
     mesh.nearest(at).and_then(|i| u32::try_from(i).ok())
 }
 

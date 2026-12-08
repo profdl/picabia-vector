@@ -2,7 +2,7 @@
 
 use crate::ops::BoolOp;
 use crate::ops::split_subpaths;
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Shape, Vec2};
+use craft_geom::kurbo::{BezPath, Point, Rect, Shape, Vec2};
 use vectorcraft_modifiers::{Repeat, Stencil, StencilOutput, StencilTieMode};
 
 use crate::{Paint, StencilOut, compute, compute_repeat};
@@ -169,7 +169,7 @@ fn stamp(tile: &BezPath, a: Vec2, b: Vec2, range: std::ops::RangeInclusive<i32>)
     for k in range.clone() {
         for l in range.clone() {
             let v = a * f64::from(k) + b * f64::from(l);
-            out.extend((vectorcraft_geom::kurbo::Affine::translate(v) * tile.clone()).iter());
+            out.extend((craft_geom::kurbo::Affine::translate(v) * tile.clone()).iter());
         }
     }
     crate::ops::simplify(&out).unwrap()

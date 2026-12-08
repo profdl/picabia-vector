@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, Anchor, PathData, Point, Rect, SubPath, shapes};
 use vectorcraft_doc::{Appearance, Node, NodeId};
-use vectorcraft_geom::{Affine, Anchor, PathData, Point, Rect, SubPath, shapes};
 
 use crate::mesh::{MAX_CELLS_PER_BODY, MAX_PARTICLES_PER_BODY, MeshKind, soft_mesh};
 use crate::shape::body_shape;

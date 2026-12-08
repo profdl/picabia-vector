@@ -23,7 +23,7 @@
 
 use std::cell::Cell;
 
-use vectorcraft_geom::{Anchor, Point, SubPath, Vec2};
+use craft_geom::{Anchor, Point, SubPath, Vec2};
 
 use super::fractal;
 use crate::model::{Displace, DisplaceDirection, DisplaceMode, Waveform};
@@ -121,7 +121,7 @@ impl Frame {
     pub const IDENTITY: Frame = Frame { cos: 1.0, sin: 0.0, flip: false };
 
     /// The frame of copy transform `t`; the identity when its x axis has no direction.
-    pub fn of(t: vectorcraft_geom::Affine) -> Frame {
+    pub fn of(t: craft_geom::Affine) -> Frame {
         let [a, b, c, d, ..] = t.as_coeffs();
         let len = (a * a + b * b).sqrt();
         if !(len.is_finite() && len > 1e-12) {
@@ -463,7 +463,7 @@ pub(super) fn normals(sp: &SubPath) -> Vec<Vec2> {
 /// when `closed`, else by a line), positive for the anchor polygon's positive winding: kurbo's
 /// exact cubic area, plain arithmetic.
 pub(super) fn bezier_area(a: &[Anchor], closed: bool) -> f64 {
-    use vectorcraft_geom::kurbo::{CubicBez, Line, ParamCurveArea};
+    use craft_geom::kurbo::{CubicBez, Line, ParamCurveArea};
     let n = a.len();
     let segments = if closed { n } else { n.saturating_sub(1) };
     let mut area: f64 = (0..segments)

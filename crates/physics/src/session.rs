@@ -7,7 +7,7 @@
 //! snapshot and steps forward. Recording an event drops what was recorded after its step (and the
 //! snapshots after it), so playing or poking after scrubbing back starts a new future.
 
-use vectorcraft_geom::Point;
+use craft_geom::Point;
 
 use crate::settings::Settings;
 use crate::world::{World, WorldBody};

@@ -4,9 +4,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use craft_geom::{Affine, Point, Rect, shapes};
 use serde_json::{Map, Value, json};
 use vectorcraft_doc::{Appearance, DataSet, DataValue, Document, Node, NodeId, Variable, VariableKind};
-use vectorcraft_geom::{Affine, Point, Rect, shapes};
 
 use crate::expr::{Expr, MAX_EXPR_LEN, names_in, reserved};
 use crate::params::{MAX_PARAMS, check_name};

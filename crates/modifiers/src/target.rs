@@ -15,9 +15,9 @@ use std::collections::BTreeSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, Weak};
 
+use craft_geom::kurbo::{PathEl, Shape};
+use craft_geom::{Affine, BezPath};
 use vectorcraft_doc::{Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::kurbo::{PathEl, Shape};
-use vectorcraft_geom::{Affine, BezPath};
 
 use crate::cache;
 use crate::node::node_source;
@@ -83,7 +83,7 @@ pub struct ToneTarget {
 impl ToneTarget {
     /// The image's darkness at document point `p` (0 outside it, where transparent, or when `p`
     /// isn't finite).
-    pub fn darkness_at(&self, p: vectorcraft_geom::Point) -> f64 {
+    pub fn darkness_at(&self, p: craft_geom::Point) -> f64 {
         self.image.darkness_at(self.to_pixels * p)
     }
 }
@@ -210,7 +210,7 @@ fn decode_tone(blob: &vectorcraft_doc::ImageBlob, width: u32, height: u32) -> Re
     }
     let (w, h, cover) = blob.coverage().ok_or("couldn't be read")?;
     let (w, h, luma) = fit_pixels(w as usize, h as usize, &cover);
-    let place = vectorcraft_geom::Rect::new(0.0, 0.0, f64::from(width.max(1)), f64::from(height.max(1)));
+    let place = craft_geom::Rect::new(0.0, 0.0, f64::from(width.max(1)), f64::from(height.max(1)));
     ToneImage::from_luma8(w, h, &luma, place).map(Arc::new).ok_or_else(|| "has no pixels to read".to_string())
 }
 
@@ -393,7 +393,7 @@ fn local_outline(n: &Node, depth: usize) -> Option<BezPath> {
     (!out.elements().is_empty()).then_some(out)
 }
 
-fn el_points(e: &PathEl) -> Vec<vectorcraft_geom::Point> {
+fn el_points(e: &PathEl) -> Vec<craft_geom::Point> {
     match *e {
         PathEl::MoveTo(p) | PathEl::LineTo(p) => vec![p],
         PathEl::QuadTo(a, b) => vec![a, b],

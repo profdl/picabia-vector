@@ -5,8 +5,8 @@
 use std::f64::consts::PI;
 
 use crate::ops::StrokeJoin;
-use vectorcraft_geom::Rect;
-use vectorcraft_geom::kurbo::{BezPath, Circle, PathEl, Point, Shape};
+use craft_geom::Rect;
+use craft_geom::kurbo::{BezPath, Circle, PathEl, Point, Shape};
 
 use crate::offset::{MAX_OFFSET_ELEMENTS, close, offset, open};
 use crate::ops::PathOpsError;

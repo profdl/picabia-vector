@@ -26,9 +26,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use craft_geom::{Point, Rect, Vec2};
 use serde_json::{Map, Value, json};
 use vectorcraft_doc::{Document, NodeId};
-use vectorcraft_geom::{Point, Rect, Vec2};
 use vectorcraft_modifiers::handles::{Frame, HandleKind, Motion, Spot};
 use vectorcraft_modifiers::{Guide, Modifier, ModifierKind};
 use vectorcraft_tools::{Action, Cursor, Mods, PointerEvent, PointerKind, ToolKey};

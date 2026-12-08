@@ -11,7 +11,7 @@
 //!
 //! Results are even-odd plain contours; non-zero reads them the same.
 
-use vectorcraft_geom::kurbo::{self, BezPath, PathEl, Point};
+use craft_geom::kurbo::{self, BezPath, PathEl, Point};
 
 /// The corner shape of an offset: kurbo's stroke joins (`Bevel`, `Miter`, `Round`).
 pub use kurbo::Join as StrokeJoin;

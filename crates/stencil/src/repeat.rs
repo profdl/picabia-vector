@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 
-use vectorcraft_geom::kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape, Vec2};
+use craft_geom::kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape, Vec2};
 use vectorcraft_modifiers::Repeat;
 
 use crate::Paint;

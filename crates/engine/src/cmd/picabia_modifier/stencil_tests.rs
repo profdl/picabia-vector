@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
+use craft_geom::Affine;
+use craft_geom::kurbo::Shape as _;
 use serde_json::{Value, json};
 use vectorcraft_doc::{Node, NodeId, NodeKind};
-use vectorcraft_geom::Affine;
-use vectorcraft_geom::kurbo::Shape as _;
 
 use super::tests::{ex, id_of, session, undo_labels};
 use crate::Session;
@@ -212,7 +212,7 @@ fn a_stencil_without_a_size_says_so() {
     s.edit("Flatten", |d, _| {
         let n = d.node_mut(a).unwrap();
         if let NodeKind::Path { path, .. } = &mut n.kind {
-            *path = vectorcraft_geom::PathData::from_bezpath(&vectorcraft_geom::kurbo::BezPath::from_svg("M0 0 L0 50 Z").unwrap());
+            *path = craft_geom::PathData::from_bezpath(&craft_geom::kurbo::BezPath::from_svg("M0 0 L0 50 Z").unwrap());
         }
         Ok(())
     })
@@ -394,8 +394,8 @@ fn a_grid_repeated_island_across_the_cell_edge_is_tied_repeat_aware() {
     let doc = s.doc().unwrap().doc.clone();
     let frame = ps::frame(&doc, doc.node(g).unwrap()).unwrap();
     let r = frame.repeat.unwrap();
-    assert_eq!((r.a, r.b), (vectorcraft_geom::Vec2::new(20.0, 0.0), vectorcraft_geom::Vec2::new(0.0, 20.0)), "{r:?}");
-    assert_eq!(frame.layer_bounds, vectorcraft_geom::Rect::new(0.0, 0.0, 60.0, 60.0));
+    assert_eq!((r.a, r.b), (craft_geom::Vec2::new(20.0, 0.0), craft_geom::Vec2::new(0.0, 20.0)), "{r:?}");
+    assert_eq!(frame.layer_bounds, craft_geom::Rect::new(0.0, 0.0, 60.0, 60.0));
     let v = ex(&mut s, "modifier.stencilInfo", json!({"id": g.0}));
     // Four inner lattice points, each an island across four cells; one in the centre cell.
     assert_eq!(v["stats"]["islands"], 4, "{v}");
@@ -487,18 +487,8 @@ fn a_stencil_on_traced_paths_gets_a_sheet() {
 fn info_json_reads_non_finite_bounds_as_zero() {
     let info = ps::Info {
         islands: vec![
-            vectorcraft_stencil::Island {
-                bounds: vectorcraft_geom::Rect::new(40.0, 40.0, 60.0, 70.0),
-                tied: 2,
-                pattern_held: false,
-                nested_depth: 0,
-            },
-            vectorcraft_stencil::Island {
-                bounds: vectorcraft_geom::Rect::new(f64::NAN, 0.0, 1.0, 1.0),
-                tied: 0,
-                pattern_held: true,
-                nested_depth: 1,
-            },
+            vectorcraft_stencil::Island { bounds: craft_geom::Rect::new(40.0, 40.0, 60.0, 70.0), tied: 2, pattern_held: false, nested_depth: 0 },
+            vectorcraft_stencil::Island { bounds: craft_geom::Rect::new(f64::NAN, 0.0, 1.0, 1.0), tied: 0, pattern_held: true, nested_depth: 1 },
         ],
         ..ps::Info::default()
     };

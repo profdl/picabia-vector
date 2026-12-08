@@ -146,7 +146,7 @@ fn changed_with(old: &Document, new: &Document, renderer: Option<&mut crate::Ren
     // Measured as the frames with `opts` draw ([`crate::Renderer::cross_placed`]).
     let _mode = LayerMode { options: opts.dim_templates && !opts.skip_templates, outline: opts.outline, images: new.setup.outline_images }.enter();
     diff.children(&old.layers, &new.layers);
-    diff.area = vectorcraft_geom::union_opt(diff.area, crate::picabia::dependents(old, new)); // PICABIA: copy-to-shape sources whose target changed
+    diff.area = craft_geom::union_opt(diff.area, crate::picabia::dependents(old, new)); // PICABIA: copy-to-shape sources whose target changed
     diff.area.map_or(Changed::Nothing, Changed::Area)
 }
 

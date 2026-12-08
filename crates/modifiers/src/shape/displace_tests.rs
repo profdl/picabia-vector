@@ -1,9 +1,9 @@
 // Tests may unwrap.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use craft_geom::{Anchor, PathData, Point, Rect, SubPath, Vec2, shapes};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Appearance, Node, NodeId};
-use vectorcraft_geom::{Anchor, PathData, Point, Rect, SubPath, Vec2, shapes};
 
 use super::displace::{Field, Frame, fbm, perm_table, ramp, simplex, sin_cos};
 use super::{GeometryOp, GeometryRow, RowAt, Shaper, shape_path};
@@ -310,9 +310,7 @@ fn copies_below_an_array_differ_and_above_it_match() {
             copies
                 .iter()
                 .enumerate()
-                .map(|(k, c)| {
-                    c.path_data().unwrap().subpaths[0].anchors.iter().map(|a| a.p - vectorcraft_geom::Vec2::new(150.0 * k as f64, 0.0)).collect()
-                })
+                .map(|(k, c)| c.path_data().unwrap().subpaths[0].anchors.iter().map(|a| a.p - craft_geom::Vec2::new(150.0 * k as f64, 0.0)).collect())
                 .collect()
         };
         let below = shapes_of(json!([
@@ -372,7 +370,7 @@ pub(super) fn apart(a: &[Point], b: &[Point]) -> f64 {
 /// Each mirrored copy against its partner (the copy at the same array place, not reflected): the
 /// reflection that takes the partner's placement to the mirrored copy's, applied to the partner.
 pub(super) fn mirror_pairs(out: &Output, pts: &[Vec<Point>]) -> Vec<(usize, usize, f64)> {
-    let det = |t: vectorcraft_geom::Affine| {
+    let det = |t: craft_geom::Affine| {
         let [a, b, c, d, ..] = t.as_coeffs();
         a * d - b * c
     };
@@ -402,7 +400,7 @@ fn a_lone_mirror_displaces_both_halves_fully_and_radial_stays_symmetric() {
         assert_eq!(out.instances.len(), pts.len());
         assert!(out.instances.iter().all(|i| out.ramp_position(i).is_none()));
         // The unreflected half moved (the ramp would have left a first copy alone).
-        let first = out.instances.iter().position(|i| i.transform == vectorcraft_geom::Affine::IDENTITY).unwrap();
+        let first = out.instances.iter().position(|i| i.transform == craft_geom::Affine::IDENTITY).unwrap();
         assert!(apart(&pts[first], &plain) > 1.0, "{mode}: moved");
         let pairs = mirror_pairs(&out, &pts);
         assert_eq!(pairs.len(), 1, "{mode}");
@@ -469,7 +467,7 @@ fn the_radial_phase_follows_the_array_place() {
 /// A copy's frame: a turned copy reads its ripple turned with it, a reflected one mirrored.
 #[test]
 fn the_frame_turns_and_reflects_the_ripple() {
-    use vectorcraft_geom::Affine;
+    use craft_geom::Affine;
     let p = Displace { amplitude: 60.0, ripple_count: 3, ..radial() };
     let sp = lopsided();
     let c = Point::new(50.0, 50.0);

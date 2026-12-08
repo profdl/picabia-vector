@@ -1,8 +1,8 @@
 //! PIC31.4: the live world and its clock: soft and rigid bodies together, the same bits when a
 //! session is replayed from a snapshot, pokes recorded and replayed, retuning and restarts.
 
+use craft_geom::{PathData, Point, Rect, Vec2, shapes};
 use vectorcraft_doc::{Appearance, Node, NodeId};
-use vectorcraft_geom::{PathData, Point, Rect, Vec2, shapes};
 
 use crate::mesh::soft_mesh;
 use crate::pose::Pose;

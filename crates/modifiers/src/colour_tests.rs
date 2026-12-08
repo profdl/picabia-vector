@@ -1,8 +1,8 @@
 //! Tests for the `color` row: its model, ramp, order, jitter, expressions and bindings.
 
+use craft_geom::Rect;
 use serde_json::{Value, json};
 use vectorcraft_color::oklch_shift::OklchShift;
-use vectorcraft_geom::Rect;
 
 use crate::*;
 

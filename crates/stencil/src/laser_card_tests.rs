@@ -1,6 +1,6 @@
 //! The laser test card.
 
-use vectorcraft_geom::kurbo::{Point, Rect};
+use craft_geom::kurbo::{Point, Rect};
 use vectorcraft_modifiers::{MaterialLimits, StencilMaterial};
 
 use crate::laser::bounds;

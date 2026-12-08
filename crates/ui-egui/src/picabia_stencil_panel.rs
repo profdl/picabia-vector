@@ -13,10 +13,10 @@
 
 use std::sync::Arc;
 
+use craft_geom::kurbo::{Point, Rect};
 use egui::{Color32, Id, Pos2, Shape, Stroke, Ui, vec2};
 use serde_json::{Value, json};
 use vectorcraft_doc::NodeId;
-use vectorcraft_geom::kurbo::{Point, Rect};
 
 use crate::VectorcraftApp;
 use crate::i18n;

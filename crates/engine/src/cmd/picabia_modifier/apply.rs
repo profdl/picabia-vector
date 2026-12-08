@@ -45,9 +45,9 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, Vec2};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Affine, Vec2};
 use vectorcraft_modifiers::{MirrorAxis, ModifierKind, Stack};
 
 use super::{objects, opt_index, read};
@@ -79,7 +79,7 @@ struct Copies {
     /// The rows that stay live, moved onto the group.
     rest: Stack,
     /// The source's pivot (the centre of its geometric bounds).
-    pivot: vectorcraft_geom::Point,
+    pivot: craft_geom::Point,
 }
 
 pub(super) fn apply(s: &mut Session, p: &Value) -> Result<Value> {

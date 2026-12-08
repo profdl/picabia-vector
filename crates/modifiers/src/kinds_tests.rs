@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
+use craft_geom::{Affine, Point, Rect};
 use serde_json::{Value, json};
-use vectorcraft_geom::{Affine, Point, Rect};
 
 use crate::*;
 

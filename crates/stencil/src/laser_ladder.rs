@@ -6,8 +6,8 @@
 //! The sheet's outline is **not** cut: the ladder is cut into a larger sheet of the material.
 //! Nothing is kerf-compensated (the ladder measures power, not size).
 
+use craft_geom::kurbo::Point;
 use serde_json::{Map, Value};
-use vectorcraft_geom::kurbo::Point;
 
 use crate::laser::{LaserSheet, Polyline};
 use crate::laser_font::text_polylines;

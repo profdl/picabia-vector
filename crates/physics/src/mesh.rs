@@ -16,8 +16,8 @@
 
 use std::collections::BTreeMap;
 
+use craft_geom::{Point, Rect, Vec2};
 use rapier2d::prelude::{SoftBodyBuilder, Vector};
-use vectorcraft_geom::{Point, Rect, Vec2};
 
 use crate::PT_PER_M;
 use crate::shape::{BodyShape, clean_ring, convex_hull, is_simple, segments_touch, signed_area2};

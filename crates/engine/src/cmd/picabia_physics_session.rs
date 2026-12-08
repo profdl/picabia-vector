@@ -93,7 +93,7 @@ impl Live {
                     (Pose::Soft(p), Some(m)) => p.len() == m.rest.len() && p.iter().zip(&m.rest).all(|(a, r)| (*a - *r).hypot() < STILL),
                     (Pose::Rigid(Some(xf)), _) => {
                         let r = b.shape.bounds;
-                        [r.origin(), vectorcraft_geom::Point::new(r.x1, r.y1)].iter().all(|c| (*xf * *c - *c).hypot() < STILL)
+                        [r.origin(), craft_geom::Point::new(r.x1, r.y1)].iter().all(|c| (*xf * *c - *c).hypot() < STILL)
                     }
                     _ => false,
                 };
@@ -419,7 +419,7 @@ fn to_rest(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// A point param: `{x, y}` or `[x, y]`, finite.
-fn point(p: &Value, key: &str, cmd: &str) -> Result<Option<vectorcraft_geom::Point>> {
+fn point(p: &Value, key: &str, cmd: &str) -> Result<Option<craft_geom::Point>> {
     let v = match p.get(key) {
         None | Some(Value::Null) => return Ok(None),
         Some(v) => v,
@@ -430,7 +430,7 @@ fn point(p: &Value, key: &str, cmd: &str) -> Result<Option<vectorcraft_geom::Poi
         _ => (None, None),
     };
     match (x, y) {
-        (Some(x), Some(y)) if x.is_finite() && y.is_finite() && x.abs() <= 1e7 && y.abs() <= 1e7 => Ok(Some(vectorcraft_geom::Point::new(x, y))),
+        (Some(x), Some(y)) if x.is_finite() && y.is_finite() && x.abs() <= 1e7 && y.abs() <= 1e7 => Ok(Some(craft_geom::Point::new(x, y))),
         _ => Err(bad(cmd, format!("`{key}` must be {{x, y}} or [x, y], finite numbers within ±10,000,000"))),
     }
 }
@@ -635,7 +635,7 @@ impl Live {
 
 /// The moving body whose shown pose is under `at` (document space), topmost first: a soft body by
 /// its particles' bounds grown by their radius, a rigid one by its object's bounds where it is now.
-pub fn body_at(s: &Session, at: vectorcraft_geom::Point) -> Option<NodeId> {
+pub fn body_at(s: &Session, at: craft_geom::Point) -> Option<NodeId> {
     let l = live(s)?;
     let world = l.sim.world();
     let poses = l.poses();
@@ -646,7 +646,7 @@ pub fn body_at(s: &Session, at: vectorcraft_geom::Point) -> Option<NodeId> {
         let r = match (pose, mesh) {
             (Pose::Soft(p), Some(m)) => {
                 let Some(first) = p.first() else { continue };
-                let r = p.iter().fold(vectorcraft_geom::Rect::from_points(*first, *first), |r, q| r.union_pt(*q));
+                let r = p.iter().fold(craft_geom::Rect::from_points(*first, *first), |r, q| r.union_pt(*q));
                 r.inflate(m.radius + m.spacing / 2.0, m.radius + m.spacing / 2.0)
             }
             (Pose::Rigid(xf), _) => {

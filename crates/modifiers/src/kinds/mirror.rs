@@ -7,7 +7,7 @@
 //! top-bottom, flipped both). Off: only the reflection(s) (1 block, or the 3 reflected blocks for
 //! `both`).
 
-use vectorcraft_geom::{Affine, Point};
+use craft_geom::{Affine, Point};
 
 use super::{Clamp, Ctx, Stage, StageResult};
 use crate::eval::Guide;

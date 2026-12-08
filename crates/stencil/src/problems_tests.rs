@@ -1,7 +1,7 @@
 //! Limits and checks (stage 8), through [`compute`]: one synthetic shape per problem kind, fix vs
 //! flag mode, the list cap.
 
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Shape};
+use craft_geom::kurbo::{BezPath, Point, Rect, Shape};
 use vectorcraft_modifiers::{Stencil, StencilLimitMode, StencilTieMode};
 
 use crate::{MAX_PROBLEMS, Paint, ProblemKind, StencilOut, compute};

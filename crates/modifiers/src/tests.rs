@@ -1,5 +1,5 @@
+use craft_geom::{Affine, Point, Rect, Vec2};
 use serde_json::{Value, json};
-use vectorcraft_geom::{Affine, Point, Rect, Vec2};
 
 use crate::*;
 
@@ -218,7 +218,7 @@ fn set_props_validates() {
 
 #[test]
 fn node_entry_points_cache_and_report() {
-    let rect = vectorcraft_geom::shapes::rectangle(Rect::new(100.0, 0.0, 120.0, 10.0));
+    let rect = craft_geom::shapes::rectangle(Rect::new(100.0, 0.0, 120.0, 10.0));
     let mut n = vectorcraft_doc::Node::path(vectorcraft_doc::NodeId(5), rect, vectorcraft_doc::Appearance::default_art());
     assert!(node_instances(&n).is_none() && node_stack(&n).is_none());
     let pen = vectorcraft_doc::ForeignAttribute {

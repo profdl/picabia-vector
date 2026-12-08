@@ -3,8 +3,8 @@
 // Tests may unwrap.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use craft_geom::{Anchor, PathData, Point, Rect, SubPath, Vec2};
 use serde_json::json;
-use vectorcraft_geom::{Anchor, PathData, Point, Rect, SubPath, Vec2};
 
 use super::displace::{Field, Frame, jitter_start, normals, waveform};
 use super::displace_tests::{apart, bits, circle, copies_of, lopsided, mirror_pairs, path_node, square, stack};
@@ -294,7 +294,7 @@ fn fractal_splits_every_segment_and_pushes_the_new_anchor_out() {
     let tiny = moved(&Displace { amplitude: 1e-9, steps: 1, ..p.clone() }, &c);
     let bez = PathData::new(vec![c.clone()]).to_bezpath();
     let grown = tiny.to_bezpath();
-    let area = |b: &vectorcraft_geom::BezPath| vectorcraft_geom::Shape::area(b);
+    let area = |b: &craft_geom::BezPath| craft_geom::Shape::area(b);
     assert!((area(&bez) - area(&grown)).abs() < 1e-3 * area(&bez).abs(), "{} vs {}", area(&bez), area(&grown));
     // The default params, pinned (wander and the seeded split included).
     let d = moved(&Displace { edge_variance: 0.6, ..fractal() }, &lopsided());

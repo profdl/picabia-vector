@@ -2,10 +2,10 @@
 //! moving body grabs it and plays, a drag pulls it, a release lets go; elsewhere the tool gets the
 //! input.
 
+use craft_geom::Point;
 use egui::{Id, Pos2, Rect, Sense};
 use serde_json::json;
 use vectorcraft_doc::NodeId;
-use vectorcraft_geom::Point;
 
 use crate::VectorcraftApp;
 

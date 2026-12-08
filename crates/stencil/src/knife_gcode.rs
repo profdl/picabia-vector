@@ -23,8 +23,8 @@
 //!
 //! The only words written are `G0 G1 G2 G3 G21 G90 M5 F X Y Z I J`.
 
+use craft_geom::kurbo::{Point, Rect, Vec2};
 use serde_json::{Map, Value};
-use vectorcraft_geom::kurbo::{Point, Rect, Vec2};
 
 use crate::laser::LaserSheet;
 use crate::laser_gcode::{Gcode, GcodeParams, MAX_GCODE_LINES, MAX_HEADER_LINES, comment, q, valid};

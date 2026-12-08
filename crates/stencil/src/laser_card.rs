@@ -15,7 +15,7 @@
 //!
 //! The card goes through the same kerf, clean-up and cut order as any job.
 
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect};
+use craft_geom::kurbo::{BezPath, Point, Rect};
 use vectorcraft_modifiers::{MaterialLimits, StencilMaterial};
 
 use crate::laser::{LaserParams, LaserSheet, Polyline, piece};
@@ -209,7 +209,7 @@ pub fn test_card(limits: &MaterialLimits, material_name: &str, kerf_mm: f64) -> 
 
     let cut: BezPath = rings::to_path(&c.cut);
     let rect = Rect::new(0.0, 0.0, CARD_W_MM, CARD_H_MM);
-    let shift = vectorcraft_geom::kurbo::Vec2::new(k / 2.0, k / 2.0);
+    let shift = craft_geom::kurbo::Vec2::new(k / 2.0, k / 2.0);
     let contours = match piece(rect, &cut, k) {
         Ok(p) => p.contours,
         // The card's own shapes are fixed and finite; should the sweep still fail, the outline

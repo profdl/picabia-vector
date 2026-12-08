@@ -16,7 +16,7 @@
 //! - [`settings`]: [`Settings`], the lenient parser, the attribute.
 //! - [`shape`]: an object's collision outline in document space ([`body_shape`]).
 //! - [`sim`]: [`simulate`] a list of bodies; each dynamic body's rigid motion comes back as a
-//!   document-space [`vectorcraft_geom::Affine`] for the engine to apply as the transform
+//!   document-space [`craft_geom::Affine`] for the engine to apply as the transform
 //!   commands do.
 //! - Phase 2: [`soft`] (the `soft` settings, presets, pins), [`mesh`] (an object to a soft body's
 //!   rest mesh), [`pose`] (a body's state back onto its art), [`world`] (rigid and soft bodies in

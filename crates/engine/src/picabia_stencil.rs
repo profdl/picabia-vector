@@ -16,9 +16,9 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 
+use craft_geom::kurbo::{BezPath, PathEl, Point, Shape as _};
 use serde_json::{Map, Value, json};
 use vectorcraft_doc::{Document, Node, NodeId};
-use vectorcraft_geom::kurbo::{BezPath, PathEl, Point, Shape as _};
 use vectorcraft_stencil::store::{self, Inputs};
 pub use vectorcraft_stencil::store::{Drawn, Fill, Frame, Info, Sheet, drawn, fills, frame, generation, is_stencil};
 use vectorcraft_stencil::{Island, Problem, ProblemKind, Stats};

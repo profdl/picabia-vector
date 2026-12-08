@@ -1,7 +1,7 @@
 //! The power ladder: cells, layout, labels, G-code, params.
 
+use craft_geom::kurbo::Rect;
 use serde_json::json;
-use vectorcraft_geom::kurbo::Rect;
 
 use crate::laser::bounds;
 use crate::{GcodeParams, LadderParams, MAX_LADDER_STEPS, ladder_gcode, power_ladder};

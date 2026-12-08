@@ -7,7 +7,7 @@
 //! registration holes in the band, at the same job position on both sheets so they line up, and
 //! each sheet a score line where its neighbour's edge lands.
 
-use vectorcraft_geom::kurbo::{Point, Rect};
+use craft_geom::kurbo::{Point, Rect};
 
 use crate::index::SegIndex;
 use crate::laser::{LaserParams, MAX_SHEETS, Polyline, fmt_mm};

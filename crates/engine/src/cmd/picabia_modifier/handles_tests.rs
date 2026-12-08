@@ -1,9 +1,9 @@
 //! PICABIA: the canvas handles of modifier rows: which rows show them, dragging one as one undo
 //! step, Escape, bound fields, zoom and a turned view, junk.
 
+use craft_geom::{Point, Vec2};
 use serde_json::{Value, json};
 use vectorcraft_doc::NodeId;
-use vectorcraft_geom::{Point, Vec2};
 use vectorcraft_tools::{Cursor, Mods, PointerEvent, PointerKind, ScreenFrame, ToolKey};
 
 use super::tests::{arrayed, ex, rect, session, undo_labels};

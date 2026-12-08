@@ -1,5 +1,5 @@
 use crate::ops::split_subpaths;
-use vectorcraft_geom::kurbo::{BezPath, Rect, Shape};
+use craft_geom::kurbo::{BezPath, Rect, Shape};
 use vectorcraft_modifiers::{Stencil, StencilColourMode, StencilTieMode};
 
 use crate::{MAX_PAINTS, Paint, StencilError, StencilOut, compute};
@@ -141,7 +141,7 @@ fn closing_cuts_through_bridges_narrower_than_the_minimum() {
 #[test]
 fn simplification_stays_within_the_tolerance() {
     // A circle of radius 20 mm drawn with a fine flattening.
-    let circle = Paint { path: vectorcraft_geom::kurbo::Circle::new((50.0, 50.0), 20.0).to_path(1e-4), colour: WHITE, order: 1 };
+    let circle = Paint { path: craft_geom::kurbo::Circle::new((50.0, 50.0), 20.0).to_path(1e-4), colour: WHITE, order: 1 };
     let paints = [rect(B, BLACK, 0), circle];
     let fine = run(&paints, &Stencil { tolerance_mm: 0.0, ..params() });
     let coarse = run(&paints, &Stencil { tolerance_mm: 0.5, ..params() });

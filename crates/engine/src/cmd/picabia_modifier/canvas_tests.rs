@@ -2,9 +2,9 @@
 //! object (the front-most object wins), through the Selection tool and the hit test every tool
 //! uses.
 
+use craft_geom::{Point, Rect};
 use serde_json::json;
 use vectorcraft_doc::hit::{HitOptions, hit_test, marquee};
-use vectorcraft_geom::{Point, Rect};
 use vectorcraft_tools::{PointerEvent, PointerKind};
 
 use super::tests::{arrayed, ex, rect};

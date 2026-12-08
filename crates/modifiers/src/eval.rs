@@ -1,6 +1,6 @@
 //! Evaluating a stack into instances.
 
-use vectorcraft_geom::{Affine, Point, Rect, Vec2};
+use craft_geom::{Affine, Point, Rect, Vec2};
 
 use crate::bind::{BoundField, PerCopy};
 use crate::colour::ColourShift;

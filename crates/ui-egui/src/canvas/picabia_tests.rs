@@ -1,10 +1,10 @@
 //! PICABIA: the modifier handles on the canvas, drawn and dragged headless, and the Appearance
 //! panel choosing whose handles show.
 
+use craft_geom::Point;
 use egui::{Pos2, Shape, vec2};
 use serde_json::json;
 use vectorcraft_engine::Session;
-use vectorcraft_geom::Point;
 
 use super::super::show;
 use super::KNOB;

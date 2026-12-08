@@ -4,7 +4,7 @@
 //! `T_k = translate(k · offset) · rotate_about(k · rotateEach, pivot) · scale_about(scaleEach^k, pivot)`:
 //! each copy turns and scales around its own centre, then moves `k` offsets along.
 
-use vectorcraft_geom::{Affine, Vec2};
+use craft_geom::{Affine, Vec2};
 
 use super::{Clamp, Ctx, Stage, StageResult};
 use crate::eval::Guide;

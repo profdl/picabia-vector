@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Point, Rect, Vec2};
 use rapier2d::prelude::*;
-use vectorcraft_geom::{Point, Rect, Vec2};
 
 use crate::PT_PER_M;
 use crate::mesh::{MeshKind, SoftMesh};

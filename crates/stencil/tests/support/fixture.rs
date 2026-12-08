@@ -9,7 +9,7 @@
 //! - small text-like glyphs: letter shapes made of bars, half of them too thin to cut.
 #![allow(dead_code)]
 
-use vectorcraft_geom::kurbo::{Affine, BezPath, Circle, Point, Rect, Shape};
+use craft_geom::kurbo::{Affine, BezPath, Circle, Point, Rect, Shape};
 use vectorcraft_stencil::Paint;
 
 /// The design's bounds (a 920 × 752 artboard, as a traced import).
@@ -65,7 +65,7 @@ pub fn jagged_blob(rng: &mut Rng, c: Point, r: f64, n: usize, jag: f64) -> BezPa
     for i in 0..n {
         let t = i as f64 / n as f64 * std::f64::consts::TAU;
         let rr = r * (1.0 + 0.25 * (k1 * t + k2).sin()) + rng.range(-jag, jag);
-        let q = c + vectorcraft_geom::kurbo::Vec2::new(t.cos(), t.sin()) * rr.max(r * 0.2);
+        let q = c + craft_geom::kurbo::Vec2::new(t.cos(), t.sin()) * rr.max(r * 0.2);
         if i == 0 { p.move_to(q) } else { p.line_to(q) }
     }
     p.close_path();

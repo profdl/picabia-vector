@@ -1,5 +1,5 @@
 use crate::ops::BoolOp;
-use vectorcraft_geom::kurbo::{BezPath, Shape};
+use craft_geom::kurbo::{BezPath, Shape};
 use vectorcraft_modifiers::Stencil;
 
 use crate::clean::open_close;

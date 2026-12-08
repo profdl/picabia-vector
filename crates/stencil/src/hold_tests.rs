@@ -1,7 +1,7 @@
 //! Islands, ties, gauze and the pattern lattice (stages 6–7), through [`compute`].
 
 use crate::ops::split_subpaths;
-use vectorcraft_geom::kurbo::{BezPath, Circle, Rect, Shape};
+use craft_geom::kurbo::{BezPath, Circle, Rect, Shape};
 use vectorcraft_modifiers::{Stencil, StencilPatternType, StencilPatternWhere, StencilTieMode};
 
 use crate::islands::Tree;
@@ -296,8 +296,8 @@ fn pattern_only_where_islands_are() {
     assert_eq!(islands.stats.pattern_held, 1);
 }
 
-fn sq(x0: f64, y0: f64, x1: f64, y1: f64, ccw: bool) -> Vec<vectorcraft_geom::kurbo::Point> {
-    use vectorcraft_geom::kurbo::Point;
+fn sq(x0: f64, y0: f64, x1: f64, y1: f64, ccw: bool) -> Vec<craft_geom::kurbo::Point> {
+    use craft_geom::kurbo::Point;
     let v = vec![Point::new(x0, y0), Point::new(x1, y0), Point::new(x1, y1), Point::new(x0, y1)];
     if ccw { v } else { v.into_iter().rev().collect() }
 }

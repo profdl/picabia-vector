@@ -1,7 +1,7 @@
 //! Laser export: kerf, clean geometry, cut order, bed split, label, SVG, params.
 
+use craft_geom::kurbo::{BezPath, Circle, Point, Rect, Shape};
 use serde_json::json;
-use vectorcraft_geom::kurbo::{BezPath, Circle, Point, Rect, Shape};
 
 use crate::laser::{bounds, clean_contour, dedup};
 use crate::laser_svg::num;

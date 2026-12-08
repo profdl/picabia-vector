@@ -1,9 +1,9 @@
 //! PICABIA: the live physics session (PIC31.4): open, play by ticks, seek, poke, Simulate to Rest,
 //! Apply as one undo step, Cancel leaving the art alone, and restarting when the document changes.
 
+use craft_geom::Rect;
 use serde_json::{Value, json};
 use vectorcraft_doc::NodeId;
-use vectorcraft_geom::Rect;
 
 use super::session::{playing, tick};
 use crate::Session;
@@ -185,7 +185,7 @@ fn the_display_document_shows_clones_over_dimmed_objects() {
     let vectorcraft_physics::pose::Pose::Rigid(Some(xf)) = pose else { panic!("the box moved") };
     let now = *xf * bounds(&s, boxy).center();
     assert_eq!(body_at(&s, now), Some(boxy));
-    assert_eq!(body_at(&s, vectorcraft_geom::Point::new(-500.0, -500.0)), None);
+    assert_eq!(body_at(&s, craft_geom::Point::new(-500.0, -500.0)), None);
     // The shelf (static) is never grabbed.
     assert_eq!(body_at(&s, bounds(&s, shelf).center()), None);
 }

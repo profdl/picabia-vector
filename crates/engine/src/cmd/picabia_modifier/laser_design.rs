@@ -9,10 +9,10 @@
 //!
 //! Text only: the G-code is written to a file or returned, never sent to a machine.
 
+use craft_geom::kurbo::{Affine, BezPath, PathEl, Point, Rect};
 use serde_json::{Value, json};
 use vectorcraft_doc::live::{Outliner, expand_deep, is_live};
 use vectorcraft_doc::{Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::kurbo::{Affine, BezPath, PathEl, Point, Rect};
 use vectorcraft_modifiers::StencilMaterial;
 use vectorcraft_stencil::{Contour, LaserSheet, Polyline};
 
@@ -88,10 +88,10 @@ pub(super) fn design_sheet(cmd: &str, s: &Session, p: &Value) -> Result<DesignSh
     }
     // Outlines that aren't finite everywhere are left out.
     paths.retain(|p| {
-        let b = vectorcraft_geom::kurbo::Shape::bounding_box(p);
+        let b = craft_geom::kurbo::Shape::bounding_box(p);
         [b.x0, b.y0, b.x1, b.y1].iter().all(|v| v.is_finite())
     });
-    let bounds = paths.iter().map(vectorcraft_geom::kurbo::Shape::bounding_box).reduce(|a, b| a.union(b));
+    let bounds = paths.iter().map(craft_geom::kurbo::Shape::bounding_box).reduce(|a, b| a.union(b));
     let Some(bounds) = bounds else {
         let why = g.warnings.first().map(|w| format!(" ({w})")).unwrap_or_default();
         return Err(EngineError::Disabled(cmd.into(), format!("the objects have no outlines to cut{why}")));
@@ -277,7 +277,7 @@ impl Gather<'_> {
             }
         };
         let mut els: Vec<PathEl> = Vec::new();
-        vectorcraft_geom::kurbo::flatten(p, self.tol, |el| els.push(el));
+        craft_geom::kurbo::flatten(p, self.tol, |el| els.push(el));
         for el in els {
             match el {
                 PathEl::MoveTo(q) => {

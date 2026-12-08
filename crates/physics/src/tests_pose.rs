@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, PathData, Point, Rect, shapes};
 use vectorcraft_doc::{Appearance, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Affine, PathData, Point, Rect, shapes};
 
 use crate::mesh::{MeshKind, SoftMesh, soft_mesh};
 use crate::pose::pose_node;
@@ -85,7 +85,7 @@ fn a_cloth_strip_draped_in_a_curve_bends_the_art_smoothly() {
 fn jelly_moves_and_stretches_the_art_with_its_cells() {
     let n = node(1, shapes::ellipse(Rect::new(0.0, 0.0, 100.0, 60.0)));
     let m = mesh(&n, Preset::Jelly, 10.0);
-    let moved: Vec<Point> = m.rest.iter().map(|p| *p + vectorcraft_geom::Vec2::new(40.0, 25.0)).collect();
+    let moved: Vec<Point> = m.rest.iter().map(|p| *p + craft_geom::Vec2::new(40.0, 25.0)).collect();
     let out = pose_node(&n, &m, &moved).unwrap();
     assert!(near(bounds(&out), Rect::new(40.0, 25.0, 140.0, 85.0), 0.5), "{:?}", bounds(&out));
     // Squashed to half height about its centre: the art follows, and is a plain path now.
@@ -102,7 +102,7 @@ fn groups_bend_member_by_member_and_bad_particles_are_refused() {
     let b = Arc::new(node(2, shapes::rectangle(Rect::new(60.0, 0.0, 110.0, 50.0))));
     let g = Node::group(NodeId(3), vec![a, b]);
     let m = mesh(&g, Preset::Rubber, 8.0);
-    let moved: Vec<Point> = m.rest.iter().map(|p| *p + vectorcraft_geom::Vec2::new(0.0, 100.0)).collect();
+    let moved: Vec<Point> = m.rest.iter().map(|p| *p + craft_geom::Vec2::new(0.0, 100.0)).collect();
     let out = pose_node(&g, &m, &moved).unwrap();
     assert!(near(bounds(&out), Rect::new(0.0, 100.0, 110.0, 150.0), 0.5), "{:?}", bounds(&out));
     assert!(pose_node(&g, &m, &moved[1..]).is_none(), "a particle short");
@@ -143,7 +143,7 @@ fn an_opacity_mask_bends_with_the_art() {
     let mask = node(2, shapes::rectangle(Rect::new(10.0, 10.0, 90.0, 40.0)));
     n.extras_mut().mask = Some(Box::new(vectorcraft_doc::OpacityMask::new(mask, true)));
     let m = mesh(&n, Preset::Jelly, 10.0);
-    let down: Vec<Point> = m.rest.iter().map(|p| *p + vectorcraft_geom::Vec2::new(0.0, 200.0)).collect();
+    let down: Vec<Point> = m.rest.iter().map(|p| *p + craft_geom::Vec2::new(0.0, 200.0)).collect();
     let out = pose_node(&n, &m, &down).unwrap();
     let art = out.extras().mask.as_ref().unwrap().art.geometric_bounds().unwrap();
     assert!(near(art, Rect::new(10.0, 210.0, 90.0, 240.0), 0.5), "{art:?}");

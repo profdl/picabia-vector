@@ -1,9 +1,9 @@
 //! PICABIA: geometry rows (`resample`, `trim`, `tidy`) through the commands: exports write the
 //! reshaped paths, Apply bakes them, the panel's list reports them, undo restores.
 
+use craft_geom::SubPath;
 use serde_json::{Value, json};
 use vectorcraft_doc::{Document, NodeKind};
-use vectorcraft_geom::SubPath;
 
 use super::tests::{ex, rect, session};
 use crate::Session;

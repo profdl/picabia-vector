@@ -7,7 +7,7 @@
 //! Containment is a ray cast per contour through a grid of the edges ([`SegIndex::containing`]),
 //! so the tree costs about one ray per contour, not one point-in-polygon test per pair.
 
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect};
+use craft_geom::kurbo::{BezPath, Point, Rect};
 
 use crate::index::SegIndex;
 use crate::rings;
@@ -136,7 +136,7 @@ impl Tree {
             return None;
         }
         // A thousandth of the edge's length to its side.
-        let normal = vectorcraft_geom::kurbo::Vec2::new(-d.y, d.x) * 1e-3;
+        let normal = craft_geom::kurbo::Vec2::new(-d.y, d.x) * 1e-3;
         for cand in [m + normal, m - normal] {
             if self.index.containing(cand).contains(&u32::try_from(ring).ok()?) {
                 return Some(cand);

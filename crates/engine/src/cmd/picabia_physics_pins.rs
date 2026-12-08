@@ -7,9 +7,9 @@
 //! holding them); Attach Points To pins them to the other selected object, which must have physics
 //! settings and not be soft. At build time each pin takes the nearest particle.
 
+use craft_geom::{Point, Rect};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Document, NodeId, NodeKind};
-use vectorcraft_geom::{Point, Rect};
 use vectorcraft_physics::soft::{MAX_PINS, Pin};
 use vectorcraft_physics::{BodyType, Settings};
 

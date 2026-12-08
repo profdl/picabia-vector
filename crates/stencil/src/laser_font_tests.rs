@@ -1,6 +1,6 @@
 //! The single-stroke laser font.
 
-use vectorcraft_geom::kurbo::Point;
+use craft_geom::kurbo::Point;
 
 use crate::laser_font::glyph_table;
 use crate::{font_has, text_polylines};

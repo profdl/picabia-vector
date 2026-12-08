@@ -44,8 +44,8 @@ mod trim;
 
 use std::sync::Arc;
 
+use craft_geom::{PathData, Point, SubPath, Vec2};
 use vectorcraft_doc::{Node, NodeKind};
-use vectorcraft_geom::{PathData, Point, SubPath, Vec2};
 
 use crate::eval::Output;
 use crate::kinds::Clamp;
@@ -242,7 +242,7 @@ impl<'a> Shaper<'a> {
     fn deform(&mut self, n: &mut Node, p: &Deform, copy: Option<usize>) {
         let instance = copy.and_then(|i| self.out.instances.get(i));
         let p = deform::scaled(p, deform::ramp(p, instance.and_then(|i| self.out.ramp_position(i))));
-        let frame = instance.map_or(vectorcraft_geom::Affine::IDENTITY, |i| deform::frame_of(i.transform));
+        let frame = instance.map_or(craft_geom::Affine::IDENTITY, |i| deform::frame_of(i.transform));
         let Some((b, extent)) = deform::measure(n, &p, frame) else { return };
         let Some(m) = deform::map(&p, b, extent) else { return };
         let room = deform::Room { room: self.budget.saturating_sub(anchors(n, 0)), segments: deform::segments(n, 0) };
@@ -535,7 +535,7 @@ pub fn shaped_copies(n: &Node, out: &Output) -> (Vec<Node>, Vec<String>) {
         .filter(|(_, i)| i.transform.is_finite())
         .map(|(k, i)| {
             let mut c = object.clone();
-            if i.transform != vectorcraft_geom::Affine::IDENTITY {
+            if i.transform != craft_geom::Affine::IDENTITY {
                 c.transform(i.transform, true);
             }
             shaper.copy_at(&mut c, k);

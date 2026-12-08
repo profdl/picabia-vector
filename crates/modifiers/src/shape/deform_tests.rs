@@ -1,9 +1,9 @@
 // Tests may unwrap.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use craft_geom::{Affine, Anchor, PathData, Point, Rect, SubPath, shapes};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Appearance, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Affine, Anchor, PathData, Point, Rect, SubPath, shapes};
 
 use super::deform::{self, Field, Map};
 use super::{GeometryOp, MAX_GEOMETRY_ANCHORS, RowAt, Shaper};

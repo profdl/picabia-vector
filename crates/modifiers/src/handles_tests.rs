@@ -1,9 +1,9 @@
 // Tests may unwrap.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use craft_geom::{Point, Rect, Vec2, shapes};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Appearance, Node, NodeId};
-use vectorcraft_geom::{Point, Rect, Vec2, shapes};
 
 use crate::handles::{Frame, HANDLE_GAP_PX, HandleKind, Motion, drag, guides, has_handles, label, spots};
 use crate::model::{Modifier, ModifierKind};

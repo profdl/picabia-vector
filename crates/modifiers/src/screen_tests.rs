@@ -1,6 +1,6 @@
 //! Tests for the Screen halftone core.
 
-use vectorcraft_geom::{Point, Rect};
+use craft_geom::{Point, Rect};
 
 use crate::contour::{ContourError, MAX_CELLS, Ring};
 use crate::screen::{DEFAULT_LPI, MAX_LPI, MIN_LPI, Screen, SpotShape, ToneImage};

@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, PathData, Point, Rect, shapes};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Appearance, Document, Node, NodeId};
-use vectorcraft_geom::{Affine, PathData, Point, Rect, shapes};
 
 use crate::*;
 
@@ -23,7 +23,7 @@ fn shape(kind: Shape, r: Rect) -> PathData {
         Shape::Rectangle => shapes::rectangle(r),
         Shape::Ellipse => shapes::ellipse(r),
         Shape::Line => {
-            let mut bp = vectorcraft_geom::BezPath::new();
+            let mut bp = craft_geom::BezPath::new();
             bp.move_to((r.x0, r.y0));
             bp.line_to((r.x1, r.y0));
             PathData::from_bezpath(&bp)

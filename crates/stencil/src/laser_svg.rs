@@ -5,7 +5,7 @@
 
 use std::fmt::Write as _;
 
-use vectorcraft_geom::kurbo::Point;
+use craft_geom::kurbo::Point;
 
 use crate::laser::{LaserParams, LaserSheet};
 

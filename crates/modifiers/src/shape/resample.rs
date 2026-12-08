@@ -7,7 +7,7 @@
 //! anchors with the midpoints, halving nothing and doubling nothing), and count and spacing
 //! measure the true curve rather than a flattened outline.
 
-use vectorcraft_geom::{Point, SubPath};
+use craft_geom::{Point, SubPath};
 
 use super::pieces::{Measured, from_pieces, pieces};
 use crate::model::{Resample, ResampleMode, SubdivideMethod};

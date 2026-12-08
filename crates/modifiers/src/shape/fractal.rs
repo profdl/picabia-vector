@@ -13,7 +13,7 @@
 //! anything is allocated); and repulsion, intersection clean-up, growth bias and shape influence
 //! are not ported (`docs/picabia/modifiers.md` › displace).
 
-use vectorcraft_geom::{Anchor, AnchorKind, Point, SubPath, Vec2};
+use craft_geom::{Anchor, AnchorKind, Point, SubPath, Vec2};
 
 use super::MAX_GEOMETRY_ANCHORS;
 use super::displace::{Aim, sin_cos};

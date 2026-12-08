@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, Rect, shapes};
 use vectorcraft_color::{Color, Paint};
 use vectorcraft_doc::{Appearance, Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Affine, Rect, shapes};
 
 use super::*;
 use crate::{Changed, RenderOptions, Renderer, changed, painted_bounds, view_pixels};
@@ -536,8 +536,8 @@ fn a_geometry_row_below_an_array_reshapes_every_copy_and_above_reshapes_the_obje
 
 #[test]
 fn reshaped_copies_are_clicked_as_drawn() {
+    use craft_geom::Point;
     use vectorcraft_doc::hit::{HitOptions, hit_test};
-    use vectorcraft_geom::Point;
     vectorcraft_doc::hit::set_copies(hit_hooks());
     let (mut d, r) = doc();
     set_stack(&mut d, r, Some(&linear(3, 40.0)));
@@ -594,12 +594,12 @@ fn a_displace_below_an_array_draws_each_copy_displaced_as_the_laser_reads_it() {
     let n = d.node(r).unwrap();
     assert!(draws_copies(&d, n));
     let a = art(&d, n).unwrap();
-    let drawn: Vec<Vec<vectorcraft_geom::Point>> = a
+    let drawn: Vec<Vec<craft_geom::Point>> = a
         .children()
         .unwrap()
         .iter()
         .enumerate()
-        .map(|(k, c)| c.path_data().unwrap().subpaths[0].anchors.iter().map(|a| a.p - vectorcraft_geom::Vec2::new(40.0 * k as f64, 0.0)).collect())
+        .map(|(k, c)| c.path_data().unwrap().subpaths[0].anchors.iter().map(|a| a.p - craft_geom::Vec2::new(40.0 * k as f64, 0.0)).collect())
         .collect();
     assert_eq!(drawn.len(), 3);
     assert_ne!(drawn[0], drawn[1]);
@@ -607,10 +607,10 @@ fn a_displace_below_an_array_draws_each_copy_displaced_as_the_laser_reads_it() {
     let out = vectorcraft_modifiers::node_instances_in_doc(&d, n).unwrap();
     let (copies, notes_) = vectorcraft_modifiers::shaped_copies(n, &out);
     assert!(notes_.is_empty());
-    let read: Vec<Vec<vectorcraft_geom::Point>> = copies
+    let read: Vec<Vec<craft_geom::Point>> = copies
         .iter()
         .enumerate()
-        .map(|(k, c)| c.path_data().unwrap().subpaths[0].anchors.iter().map(|a| a.p - vectorcraft_geom::Vec2::new(40.0 * k as f64, 0.0)).collect())
+        .map(|(k, c)| c.path_data().unwrap().subpaths[0].anchors.iter().map(|a| a.p - craft_geom::Vec2::new(40.0 * k as f64, 0.0)).collect())
         .collect();
     assert_eq!(drawn, read, "the laser reads what is drawn");
     // The canvas draws the displaced copies: the centre of each is still filled, and the pixels
@@ -827,7 +827,7 @@ fn colour_models_swatch_links_registration_and_patterns() {
     assert!(g1.swatch.is_none());
     assert_ne!(g1.gradient.stops[0].color, Color::rgb(1.0, 0.0, 0.0));
     // A pattern fill keeps its tiles, with a note.
-    let pt = styled(&mut d, Paint::Pattern { pattern: "Dots".into(), xf: vectorcraft_geom::Affine::IDENTITY }, Paint::None);
+    let pt = styled(&mut d, Paint::Pattern { pattern: "Dots".into(), xf: craft_geom::Affine::IDENTITY }, Paint::None);
     set_stack(&mut d, pt, Some(&colour_stack(2, r#""hue":40"#)));
     let n = d.node(pt).unwrap();
     assert!(matches!(copy_fills(&d, n)[1], Paint::Pattern { .. }));

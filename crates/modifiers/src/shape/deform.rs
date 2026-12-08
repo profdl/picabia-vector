@@ -10,9 +10,9 @@
 //! densely each side is sampled), one falloff is shared by the modes that use it, and Bulge's
 //! radius is a factor (1 = 100%).
 
+use craft_geom::{Affine, ParamCurve, PathData, Point, Rect, Vec2};
 use vectorcraft_doc::live::map_nonlinear_within;
 use vectorcraft_doc::{Node, NodeKind};
-use vectorcraft_geom::{Affine, ParamCurve, PathData, Point, Rect, Vec2};
 
 use crate::model::{Deform, DeformAxis, DeformMode, Falloff, ShearOrigin};
 

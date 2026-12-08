@@ -1,9 +1,9 @@
 //! PICABIA: the physics commands: settings on objects (kept through save and reopen and undo),
 //! and Simulate dropping objects onto the artboard's floor as one undo step.
 
+use craft_geom::Rect;
 use serde_json::{Value, json};
 use vectorcraft_doc::NodeId;
-use vectorcraft_geom::Rect;
 
 use crate::{EngineError, Session};
 

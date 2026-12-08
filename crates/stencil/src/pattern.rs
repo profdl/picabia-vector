@@ -5,7 +5,7 @@
 //! border an island), and the lattice inside the cut becomes paper.
 
 use crate::ops::BoolOp;
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Vec2};
+use craft_geom::kurbo::{BezPath, Point, Rect, Vec2};
 use vectorcraft_modifiers::StencilPatternType;
 
 use crate::islands::Tree;

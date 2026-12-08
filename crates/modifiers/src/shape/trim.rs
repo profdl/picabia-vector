@@ -6,7 +6,7 @@
 //! tlprocedural's: an open subpath's start and end are clamped, not wrapped (see [`window`]), and
 //! the window is cut from the true curve (curves stay curves), not from a flattened outline.
 
-use vectorcraft_geom::SubPath;
+use craft_geom::SubPath;
 
 use super::pieces::{Measured, from_pieces, pieces};
 use crate::model::Trim;

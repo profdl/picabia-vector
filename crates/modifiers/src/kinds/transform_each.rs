@@ -11,7 +11,7 @@
 //! value for each instance as its full amount (no `progressive` ramp; jitter still applies),
 //! clamped to the field's range; a result that isn't finite falls back to the field's value.
 
-use vectorcraft_geom::{Affine, Vec2};
+use craft_geom::{Affine, Vec2};
 
 use super::rng::Stream;
 use super::{Clamp, Ctx, Stage, StageResult};

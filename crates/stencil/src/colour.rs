@@ -1,6 +1,6 @@
 //! Stage 2: which colours are cut (colour modes, polarity) and the physical scale.
 
-use vectorcraft_geom::kurbo::Rect;
+use craft_geom::kurbo::Rect;
 use vectorcraft_modifiers::{Stencil, StencilColourMode, hex_colour, parse_hex_colour};
 
 use crate::Region;

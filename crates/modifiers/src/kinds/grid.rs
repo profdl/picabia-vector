@@ -5,7 +5,7 @@
 //! bounds*, so the step is `bounds width + gapX` by `bounds height + gapY`. A negative gap
 //! overlaps copies.
 
-use vectorcraft_geom::{Affine, Point, Vec2};
+use craft_geom::{Affine, Point, Vec2};
 
 use super::{Clamp, Ctx, Stage, StageResult};
 use crate::MAX_INSTANCES_PER_NODE;

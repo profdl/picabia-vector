@@ -12,7 +12,7 @@
 //! up to twice as much; without, they only keep clear of each other. Equal costs (within 5 % of a
 //! width) are ordered by SplitMix64 of `tieSeed` and the sample number: the same everywhere.
 
-use vectorcraft_geom::kurbo::{Point, Rect, Vec2};
+use craft_geom::kurbo::{Point, Rect, Vec2};
 use vectorcraft_modifiers::splitmix64;
 
 use crate::islands::Tree;

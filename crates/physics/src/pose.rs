@@ -15,9 +15,9 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, Point, Rect, Vec2};
 use vectorcraft_doc::live::{affine_near, map_nonlinear_within};
 use vectorcraft_doc::{Node, NodeKind, Scaling};
-use vectorcraft_geom::{Affine, Point, Rect, Vec2};
 
 use crate::mesh::{MeshKind, SoftMesh, Strip};
 

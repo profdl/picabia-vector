@@ -291,8 +291,8 @@ mod tests {
     #[test]
     fn clean_downward_graph_passes() {
         let g = [
-            c("vectorcraft-geom", &[("kurbo", Normal, false)]),
-            c("vectorcraft-doc", &[("vectorcraft-geom", Normal, true)]),
+            c("craft-geom", &[("kurbo", Normal, false)]),
+            c("vectorcraft-doc", &[("craft-geom", Normal, true)]),
             c("vectorcraft-engine", &[("vectorcraft-doc", Normal, true), ("vectorcraft-testkit", Dev, true)]),
             c("vectorcraft-ui-egui", &[("vectorcraft-engine", Normal, true), ("egui", Normal, false)]),
             c("vectorcraft-cli", &[("vectorcraft-ui-egui", Normal, true)]),
@@ -314,8 +314,8 @@ mod tests {
 
     #[test]
     fn l0_foundation_chain_allowed_one_way() {
-        assert!(check(&[c("vectorcraft-color", &[("vectorcraft-geom", Normal, true)])]).is_empty());
-        let v = check(&[c("vectorcraft-geom", &[("vectorcraft-color", Normal, true)])]);
+        assert!(check(&[c("vectorcraft-color", &[("craft-geom", Normal, true)])]).is_empty());
+        let v = check(&[c("craft-geom", &[("vectorcraft-color", Normal, true)])]);
         assert!(matches!(v[..], [Violation::Upward { from: 0, to: 0, .. }]));
     }
 
@@ -326,7 +326,7 @@ mod tests {
 
     #[test]
     fn upward_dev_dependency_flagged() {
-        let v = check(&[c("vectorcraft-geom", &[("vectorcraft-doc", Dev, true)])]);
+        let v = check(&[c("craft-geom", &[("vectorcraft-doc", Dev, true)])]);
         assert!(matches!(v[..], [Violation::Upward { kind: Dev, .. }]));
     }
 
@@ -370,10 +370,10 @@ mod tests {
         let meta: Value = serde_json::from_str(
             r#"{"packages":[
                 {"name":"vectorcraft-doc","dependencies":[
-                    {"name":"vectorcraft-geom","kind":null,"path":"/x/crates/geom"},
+                    {"name":"craft-geom","kind":null,"path":"/x/crates/geom"},
                     {"name":"serde","kind":null},
                     {"name":"proptest","kind":"dev"}]},
-                {"name":"vectorcraft-geom","dependencies":[]}
+                {"name":"craft-geom","dependencies":[]}
             ]}"#,
         )
         .unwrap();

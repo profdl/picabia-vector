@@ -2,7 +2,7 @@
 
 use std::f64::consts::PI;
 
-use vectorcraft_geom::Point;
+use craft_geom::Point;
 
 use crate::contour::{CASES, ContourError, Edge, Grid, MAX_CELLS, Ring, bands, contours};
 

@@ -36,10 +36,10 @@
 
 use std::sync::Arc;
 
+use craft_geom::{FillRule, PathData, PathEl, Point, Rect, SubPath};
 use vectorcraft_doc::color::gradient::Ramp;
 use vectorcraft_doc::color::{Color, GradientGeom, GradientKind, Paint};
 use vectorcraft_doc::{AppearanceItem, FillLayer, Node, NodeKind};
-use vectorcraft_geom::{FillRule, PathData, PathEl, Point, Rect, SubPath};
 
 use crate::contour::Ring;
 use crate::model::{Screen, SpotShape, ToneSource};
@@ -465,7 +465,7 @@ impl Edge {
             }
         };
         let bez = outline.to_bezpath();
-        vectorcraft_geom::kurbo::flatten(bez.elements().iter().copied(), tol, |el| match el {
+        craft_geom::kurbo::flatten(bez.elements().iter().copied(), tol, |el| match el {
             PathEl::MoveTo(p) => {
                 // Filling closes every subpath.
                 push(&mut pieces, last, start);

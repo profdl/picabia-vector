@@ -1,8 +1,8 @@
 //! PICABIA: Apply bakes rigid and soft poses into the art as one undo step (PIC31.3).
 
+use craft_geom::{Affine, Point, Rect, Vec2};
 use serde_json::{Value, json};
 use vectorcraft_doc::{NodeId, NodeKind};
-use vectorcraft_geom::{Affine, Point, Rect, Vec2};
 use vectorcraft_physics::pose::Pose;
 use vectorcraft_physics::soft::{Preset, Soft};
 

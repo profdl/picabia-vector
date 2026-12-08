@@ -2,7 +2,7 @@
 
 use crate::ops::BoolOp;
 use crate::ops::split_subpaths;
-use vectorcraft_geom::kurbo::{Rect, Shape};
+use craft_geom::kurbo::{Rect, Shape};
 use vectorcraft_modifiers::{Stencil, StencilTieMode};
 
 use crate::fixture::{self, BOUNDS};

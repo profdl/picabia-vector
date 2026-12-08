@@ -1,4 +1,4 @@
-use vectorcraft_geom::kurbo::{BezPath, Circle, Rect, Shape};
+use craft_geom::kurbo::{BezPath, Circle, Rect, Shape};
 
 use crate::{Paint, visible_regions};
 

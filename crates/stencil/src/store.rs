@@ -28,9 +28,9 @@ use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use craft_geom::Affine;
+use craft_geom::kurbo::{BezPath, PathEl, Point, Rect, Shape as _};
 use vectorcraft_doc::{Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::Affine;
-use vectorcraft_geom::kurbo::{BezPath, PathEl, Point, Rect, Shape as _};
 use vectorcraft_modifiers::{Repeat, Stencil, StencilOutput, StencilPreview, StencilTieMode};
 
 use crate::{ColourInfo, Gathered, Island, Problem, Stats};

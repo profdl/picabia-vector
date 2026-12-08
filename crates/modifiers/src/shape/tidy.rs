@@ -7,7 +7,7 @@
 //! sorted with a random comparator, whose result depends on the browser); and `sort: none` with
 //! `reverse` reverses the subpath's direction, keeping its curves.
 
-use vectorcraft_geom::{Anchor, Point, SubPath, Vec2};
+use craft_geom::{Anchor, Point, SubPath, Vec2};
 
 use crate::kinds::rng_stream;
 use crate::model::{CloseMethod, SortBy, Tidy};

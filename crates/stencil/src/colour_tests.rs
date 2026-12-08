@@ -1,4 +1,4 @@
-use vectorcraft_geom::kurbo::{BezPath, Rect};
+use craft_geom::kurbo::{BezPath, Rect};
 use vectorcraft_modifiers::{Stencil, StencilColourMode};
 
 use crate::{Region, Selector, colour_infos, luminance, mm_per_unit};

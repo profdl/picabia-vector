@@ -1,9 +1,9 @@
 // Tests may unwrap.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+use craft_geom::{Anchor, PathData, Point, Rect, SubPath, shapes};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Appearance, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Anchor, PathData, Point, Rect, SubPath, shapes};
 
 use super::pieces::{Measured, Piece, from_pieces, pieces};
 use super::{GeometryOp, MAX_GEOMETRY_ANCHORS, RowAt, Shaper, resample, tidy, trim};
@@ -434,13 +434,13 @@ fn shaper_runs_rows_on_paths_in_groups_and_compounds_and_notes_the_rest() {
     let out = evaluate(&stack(json!([{"id": "a", "kind": "resample", "count": 10}])), Rect::new(0.0, 0.0, 100.0, 100.0));
     let mut live = path_node(square());
     if let NodeKind::Path { live: l, .. } = &mut live.kind {
-        *l = Some(Box::new(vectorcraft_doc::LiveShape::Ellipse { w: 100.0, h: 100.0, pie: (0.0, 360.0), xf: vectorcraft_geom::Affine::IDENTITY }));
+        *l = Some(Box::new(vectorcraft_doc::LiveShape::Ellipse { w: 100.0, h: 100.0, pie: (0.0, 360.0), xf: craft_geom::Affine::IDENTITY }));
     }
     let compound = Node {
         kind: NodeKind::Compound { children: vec![std::sync::Arc::new(path_node(square()))], rule: Default::default() },
         ..path_node(square())
     };
-    let text = Node { kind: NodeKind::SymbolInstance { symbol: "s".into(), xf: vectorcraft_geom::Affine::IDENTITY }, ..path_node(square()) };
+    let text = Node { kind: NodeKind::SymbolInstance { symbol: "s".into(), xf: craft_geom::Affine::IDENTITY }, ..path_node(square()) };
     let mut g = Node::group(NodeId(2), vec![std::sync::Arc::new(live), std::sync::Arc::new(compound), std::sync::Arc::new(text)]);
     let mut sh = Shaper::new(&out);
     sh.source(&mut g);

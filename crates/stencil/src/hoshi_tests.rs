@@ -1,7 +1,7 @@
 //! Registration holes (hoshi) on the sheet, through [`compute`].
 
 use crate::ops::split_subpaths;
-use vectorcraft_geom::kurbo::{Point, Rect, Shape};
+use craft_geom::kurbo::{Point, Rect, Shape};
 use vectorcraft_modifiers::{Stencil, StencilTieMode};
 
 use crate::{Paint, StencilOut, compute};

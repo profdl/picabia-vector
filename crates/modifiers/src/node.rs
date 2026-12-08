@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
+use craft_geom::Rect;
 use vectorcraft_doc::{Document, ForeignAttribute, Node};
-use vectorcraft_geom::Rect;
 
 use crate::eval::Output;
 use crate::model::Stack;

@@ -1,8 +1,8 @@
 //! PICABIA: drag-knife G-code: lifts and plunges, blade offset and swivel arcs, overcut, passes,
 //! no spindle words, engraving left out, params, random sheets.
 
+use craft_geom::kurbo::{Point, Vec2};
 use serde_json::json;
-use vectorcraft_geom::kurbo::{Point, Vec2};
 
 use crate::fixture::Rng;
 use crate::{Gcode, GcodeParams, Head, KnifeParams, LaserSheet, knife_gcode, ladder_gcode, laser_gcode, power_ladder};

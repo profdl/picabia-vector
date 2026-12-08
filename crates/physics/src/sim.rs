@@ -5,8 +5,8 @@
 //! No clock and no wall time: the only limits are step counts, so a run is the same on every
 //! machine and on the web (rapier's `enhanced-determinism`: same input, same bits).
 
+use craft_geom::{Affine, Point, Rect, Vec2};
 use rapier2d::prelude::*;
-use vectorcraft_geom::{Affine, Point, Rect, Vec2};
 
 use crate::settings::{BodyType, ColliderType, Settings};
 use crate::shape::{BodyShape, Piece, convex_hull, convex_parts, signed_area2, simplify};

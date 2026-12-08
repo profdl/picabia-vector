@@ -2,12 +2,12 @@
 
 use crate::ops::BoolOp;
 use crate::ops::split_subpaths;
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Shape};
+use craft_geom::kurbo::{BezPath, Point, Rect, Shape};
 use vectorcraft_modifiers::{Stencil, StencilLimitMode};
 
 use std::collections::HashMap;
 
-use vectorcraft_geom::kurbo::PathEl;
+use craft_geom::kurbo::PathEl;
 use vectorcraft_modifiers::{Repeat, StencilOutput, StencilTieMode};
 
 use crate::clean::{Limits, clean};

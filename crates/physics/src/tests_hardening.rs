@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
+use craft_geom::{Affine, Anchor, PathData, Point, Rect, SubPath, shapes};
 use rapier2d::prelude::Vector;
 use vectorcraft_doc::{Appearance, Node, NodeId};
-use vectorcraft_geom::{Affine, Anchor, PathData, Point, Rect, SubPath, shapes};
 
 use crate::settings::{BodyType, ColliderType, Settings};
 use crate::shape::{MAX_POINTS_PER_BODY, body_shape, clean_ring, convex_parts, is_simple};

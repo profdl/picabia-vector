@@ -19,7 +19,7 @@
 //! - hexagonal (`p3`, `p3m1`, `p31m`, `p6`, `p6m`): `a = (w, 0)`, `b = w (1/2, √3/2)`; `w` is the
 //!   lattice constant, `cellHeight` is ignored.
 
-use vectorcraft_geom::{Affine, Point, Vec2};
+use craft_geom::{Affine, Point, Vec2};
 
 use super::{Clamp, Ctx, Stage, StageResult};
 use crate::MAX_INSTANCES_PER_NODE;
@@ -182,7 +182,7 @@ const MAX_GUIDE_LINES: usize = 202;
 /// The lattice lines through `origin` (the symmetry origin) along `a` and `b`, spanning exactly
 /// the copies: the lines reach from the first to the last lattice line that the transformed
 /// layer `bounds` touch, so reflections that land before the origin are enclosed too.
-fn lattice_guides(origin: Point, a: [f64; 2], b: [f64; 2], copies: &[Affine], bounds: &vectorcraft_geom::Rect) -> Vec<Guide> {
+fn lattice_guides(origin: Point, a: [f64; 2], b: [f64; 2], copies: &[Affine], bounds: &craft_geom::Rect) -> Vec<Guide> {
     let d = a[0] * b[1] - a[1] * b[0];
     if !d.is_finite() || d.abs() < 1e-12 {
         return Vec::new();
@@ -235,8 +235,8 @@ fn clamp_cells(c: &mut Clamp<'_>, name: &str, v: u32) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use craft_geom::{Affine, Rect};
     use serde_json::json;
-    use vectorcraft_geom::{Affine, Rect};
 
     use super::*;
     use crate::{Output, Stack, evaluate, parse};
@@ -306,7 +306,7 @@ mod tests {
             let (a, b) = lattice(g, w, h, ang);
             // Lattice coordinates of a point: solve p = u a + v b.
             let d = a[0] * b[1] - a[1] * b[0];
-            let is_lattice = |p: vectorcraft_geom::Point| {
+            let is_lattice = |p: craft_geom::Point| {
                 let (u, v) = ((p.x * b[1] - p.y * b[0]) / d, (a[0] * p.y - a[1] * p.x) / d);
                 (u - u.round()).abs() < 1e-9 && (v - v.round()).abs() < 1e-9
             };
@@ -316,7 +316,7 @@ mod tests {
                     let found = ops.iter().any(|o| {
                         let l = z.as_coeffs();
                         let m = o.as_coeffs();
-                        (0..4).all(|i| (l[i] - m[i]).abs() < 1e-9) && is_lattice(vectorcraft_geom::Point::new(l[4] - m[4], l[5] - m[5]))
+                        (0..4).all(|i| (l[i] - m[i]).abs() < 1e-9) && is_lattice(craft_geom::Point::new(l[4] - m[4], l[5] - m[5]))
                     });
                     assert!(found, "{g:?} not closed");
                 }
@@ -340,8 +340,8 @@ mod tests {
         let out = eval(json!({"kind": "wallpaper", "group": "pm", "cols": 1, "rows": 1}));
         let m = out.instances[1].transform;
         // x = 10 is the axis: the corner is fixed and x = 30 goes to x = -10.
-        assert!((m * vectorcraft_geom::Point::new(10.0, 25.0) - vectorcraft_geom::Point::new(10.0, 25.0)).hypot() < 1e-9);
-        assert!((m * vectorcraft_geom::Point::new(30.0, 25.0) - vectorcraft_geom::Point::new(-10.0, 25.0)).hypot() < 1e-9);
+        assert!((m * craft_geom::Point::new(10.0, 25.0) - craft_geom::Point::new(10.0, 25.0)).hypot() < 1e-9);
+        assert!((m * craft_geom::Point::new(30.0, 25.0) - craft_geom::Point::new(-10.0, 25.0)).hypot() < 1e-9);
     }
 
     #[test]
@@ -426,11 +426,11 @@ mod tests {
             })
     }
 
-    fn pt(x: f64, y: f64) -> vectorcraft_geom::Point {
-        vectorcraft_geom::Point::new(x, y)
+    fn pt(x: f64, y: f64) -> craft_geom::Point {
+        craft_geom::Point::new(x, y)
     }
 
-    fn near(a: vectorcraft_geom::Point, b: vectorcraft_geom::Point) -> bool {
+    fn near(a: craft_geom::Point, b: craft_geom::Point) -> bool {
         (a - b).hypot() < 1e-9
     }
 
@@ -526,8 +526,8 @@ mod tests {
         }
     }
 
-    fn kurbo_vec(d: (f64, f64)) -> vectorcraft_geom::Vec2 {
-        vectorcraft_geom::Vec2::new(d.0, d.1)
+    fn kurbo_vec(d: (f64, f64)) -> craft_geom::Vec2 {
+        craft_geom::Vec2::new(d.0, d.1)
     }
 
     /// Where the symmetry elements of each group sit, from the standard descriptions, for cell
@@ -536,7 +536,7 @@ mod tests {
     fn symmetry_elements_sit_where_crystallography_puts_them() {
         use WallpaperGroup::*;
         let (w, h) = (100.0, 70.0);
-        let at = |g: WallpaperGroup, k: usize, p: vectorcraft_geom::Point| {
+        let at = |g: WallpaperGroup, k: usize, p: craft_geom::Point| {
             let ops = group_ops(g, w, h, 90.0);
             let o = pt(10.0, 20.0);
             Affine::translate(o.to_vec2()) * ops[k] * Affine::translate(-o.to_vec2()) * p
@@ -614,7 +614,7 @@ mod tests {
                 let (a, b) = lattice(g, w, h, ang);
                 let d = a[0] * b[1] - a[1] * b[0];
                 let o = pt(B.x0 + 3.0, B.y0 + 2.0);
-                let uv = |p: vectorcraft_geom::Point| (((p.x - o.x) * b[1] - (p.y - o.y) * b[0]) / d, (a[0] * (p.y - o.y) - a[1] * (p.x - o.x)) / d);
+                let uv = |p: craft_geom::Point| (((p.x - o.x) * b[1] - (p.y - o.y) * b[0]) / d, (a[0] * (p.y - o.y) - a[1] * (p.x - o.x)) / d);
                 let (mut cu, mut cv) = ((f64::MAX, f64::MIN), (f64::MAX, f64::MIN));
                 for i in &out.instances {
                     for c in [pt(B.x0, B.y0), pt(B.x1, B.y0), pt(B.x1, B.y1), pt(B.x0, B.y1)] {

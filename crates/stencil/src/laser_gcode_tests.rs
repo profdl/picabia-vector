@@ -2,8 +2,8 @@
 
 use std::time::Instant;
 
+use craft_geom::kurbo::{BezPath, Circle, Point, Rect, Shape};
 use serde_json::json;
-use vectorcraft_geom::kurbo::{BezPath, Circle, Point, Rect, Shape};
 
 use vectorcraft_modifiers::StencilMaterial;
 
@@ -273,8 +273,7 @@ fn output_is_deterministic() {
 #[test]
 fn too_many_lines_are_refused() {
     // 110 000 points × 20 passes > 2 000 000 lines.
-    let ring: Vec<Point> =
-        (0..110_000).map(|i| Point::new(50.0, 50.0) + vectorcraft_geom::kurbo::Vec2::from_angle(f64::from(i) * 1e-4) * 40.0).collect();
+    let ring: Vec<Point> = (0..110_000).map(|i| Point::new(50.0, 50.0) + craft_geom::kurbo::Vec2::from_angle(f64::from(i) * 1e-4) * 40.0).collect();
     let s = sheet(100.0, 100.0, vec![ring]);
     let mut p = GcodeParams::default();
     p.cut.passes = 20;

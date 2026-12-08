@@ -1,7 +1,7 @@
 //! A subpath as a list of segments ([`Piece`]s), measured by arc length, and back.
 
-use vectorcraft_geom::kurbo::{ParamCurve, ParamCurveArclen};
-use vectorcraft_geom::{Anchor, AnchorKind, CubicBez, Point, SubPath};
+use craft_geom::kurbo::{ParamCurve, ParamCurveArclen};
+use craft_geom::{Anchor, AnchorKind, CubicBez, Point, SubPath};
 
 /// How exactly arc lengths are measured (points).
 pub(super) const ARC_ACCURACY: f64 = 1e-4;

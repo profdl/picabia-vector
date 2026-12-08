@@ -3,7 +3,7 @@
 //!
 //! Plain arithmetic only (no trig), so results are the same on every platform.
 
-use vectorcraft_geom::kurbo::{Point, Rect, Vec2};
+use craft_geom::kurbo::{Point, Rect, Vec2};
 
 /// One ring edge `a`–`b`.
 #[derive(Clone, Copy, Debug)]

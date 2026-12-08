@@ -1,8 +1,8 @@
 //! Per-copy expressions: the parser, the evaluator, storage in the model, and the
 //! transformEach/randomize evaluators reading them.
 
+use craft_geom::{Point, Rect};
 use serde_json::{Map, Value, json};
-use vectorcraft_geom::{Point, Rect};
 
 use crate::expr::{Env, Expr, MAX_EXPR_DEPTH, MAX_EXPR_LEN, check};
 use crate::{Modifier, ModifierKind, Stack, evaluate, parse, splitmix64, to_json};
@@ -255,7 +255,7 @@ fn arrayed(each: Value) -> Stack {
 }
 
 /// The rotation in degrees of an instance's linear part.
-fn degrees(a: vectorcraft_geom::Affine) -> f64 {
+fn degrees(a: craft_geom::Affine) -> f64 {
     let c = a.as_coeffs();
     c[1].atan2(c[0]).to_degrees()
 }

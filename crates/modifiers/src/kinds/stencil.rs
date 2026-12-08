@@ -168,8 +168,8 @@ pub(crate) fn apply_material(old: &Stencil, new: &mut Stencil, props: &Map<Strin
 
 #[cfg(test)]
 mod tests {
+    use craft_geom::{Affine, Rect};
     use serde_json::{Value, json};
-    use vectorcraft_geom::{Affine, Rect};
 
     use crate::*;
 
@@ -283,7 +283,7 @@ mod tests {
         let out = evaluate(&stack(json!([{"id": "s", "enabled": false, "kind": "stencil"}])), B);
         assert!(out.instances.is_empty() && out.stencil.is_none());
         // Through a node: saves, loads and draws once, as the original.
-        let rect = vectorcraft_geom::shapes::rectangle(vectorcraft_geom::Rect::new(0.0, 0.0, 20.0, 10.0));
+        let rect = craft_geom::shapes::rectangle(craft_geom::Rect::new(0.0, 0.0, 20.0, 10.0));
         let mut n = vectorcraft_doc::Node::path(vectorcraft_doc::NodeId(3), rect, vectorcraft_doc::Appearance::default_art());
         crate::set_node_source(&mut n, Some(to_json(&stack(json!([{"id": "s", "kind": "stencil", "widthMm": 120}])))));
         let out = node_instances(&n).unwrap();
@@ -489,11 +489,7 @@ mod tests {
     }
 
     fn rep(ox: f64, oy: f64, a: (f64, f64), b: (f64, f64)) -> Option<Repeat> {
-        Some(Repeat {
-            origin: vectorcraft_geom::Point::new(ox, oy),
-            a: vectorcraft_geom::Vec2::new(a.0, a.1),
-            b: vectorcraft_geom::Vec2::new(b.0, b.1),
-        })
+        Some(Repeat { origin: craft_geom::Point::new(ox, oy), a: craft_geom::Vec2::new(a.0, a.1), b: craft_geom::Vec2::new(b.0, b.1) })
     }
 
     #[test]
@@ -515,7 +511,7 @@ mod tests {
         assert_eq!(repeat_of(json!([wp, {"kind": "stencil"}])), rep(3.0, 4.0, (100.0, 0.0), (0.0, 100.0)), "square: w by w at the origin");
         let hex = json!({"kind": "wallpaper", "group": "p6m", "cols": 1, "rows": 1, "cellWidth": 100});
         let r = repeat_of(json!([hex, {"kind": "stencil"}])).unwrap();
-        assert_eq!((r.a, r.b.x), (vectorcraft_geom::Vec2::new(100.0, 0.0), 50.0), "the lattice even for one cell");
+        assert_eq!((r.a, r.b.x), (craft_geom::Vec2::new(100.0, 0.0), 50.0), "the lattice even for one cell");
         assert!((r.b.y - 50.0 * 3f64.sqrt()).abs() < 1e-9);
         // The last lattice row counts; a motif row before it is fine.
         let s =

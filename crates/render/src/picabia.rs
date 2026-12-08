@@ -45,8 +45,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
+use craft_geom::{Affine, Rect};
 use vectorcraft_doc::{Document, Node, Scaling, SymbolBoxes};
-use vectorcraft_geom::{Affine, Rect};
 use vectorcraft_modifiers::Output;
 
 /// The Color row's recolouring of a copy.
@@ -94,7 +94,7 @@ fn anchor_count(n: &Node) -> usize {
         if depth > vectorcraft_doc::MAX_DEPTH {
             return 0;
         }
-        let own = n.path_data().map_or(0, vectorcraft_geom::PathData::anchor_count);
+        let own = n.path_data().map_or(0, craft_geom::PathData::anchor_count);
         n.children().into_iter().flatten().fold(own, |a, c| a.saturating_add(walk(c, depth + 1)))
     }
     walk(n, 0)
@@ -274,11 +274,11 @@ fn sheet_art(doc: &Document, n: &Node) -> Option<Arc<Node>> {
             let paint = vectorcraft_color::Paint::solid(vectorcraft_color::Color::rgb(r, gr, b));
             let mut p = Node::path(
                 n.id,
-                vectorcraft_geom::PathData::from_bezpath(&f.path),
+                craft_geom::PathData::from_bezpath(&f.path),
                 vectorcraft_doc::Appearance::basic(paint, vectorcraft_color::Paint::None, 0.0),
             );
             if let vectorcraft_doc::NodeKind::Path { rule, .. } = &mut p.kind {
-                *rule = if f.even_odd { vectorcraft_geom::FillRule::EvenOdd } else { vectorcraft_geom::FillRule::NonZero };
+                *rule = if f.even_odd { craft_geom::FillRule::EvenOdd } else { craft_geom::FillRule::NonZero };
             }
             Arc::new(p)
         })
@@ -298,7 +298,7 @@ fn sheet_art(doc: &Document, n: &Node) -> Option<Arc<Node>> {
 /// Known from its params before a sheet is computed (then its design or copies draw too, `false`).
 /// With a result: where it is now, and where the result drawn lies (a stale one is drawn where it
 /// was computed until the new one lands, so a moved stencil's old place repaints and clicks).
-fn sheet_box(doc: &Document, n: &Node) -> Option<(vectorcraft_geom::Rect, bool)> {
+fn sheet_box(doc: &Document, n: &Node) -> Option<(craft_geom::Rect, bool)> {
     if !vectorcraft_stencil::store::is_stencil(n) {
         return None;
     }
@@ -460,7 +460,7 @@ pub fn bounds_art(doc: &Document, n: &Node) -> Option<Arc<Node>> {
     // A stencil reaches as far as its sheet, before and after it is computed; before, as far as
     // its design or copies too (a tile output's grid draws past the tile).
     if let Some((r, only)) = sheet_box(doc, n) {
-        let path = vectorcraft_geom::PathData::from_bezpath(&vectorcraft_geom::kurbo::Shape::to_path(&r, 0.1));
+        let path = craft_geom::PathData::from_bezpath(&craft_geom::kurbo::Shape::to_path(&r, 0.1));
         let solid = vectorcraft_color::Paint::solid(vectorcraft_color::Color::BLACK);
         let sheet = Arc::new(Node::path(n.id, path, vectorcraft_doc::Appearance::basic(solid, vectorcraft_color::Paint::None, 0.0)));
         if only {
@@ -623,7 +623,7 @@ fn hit_transforms(symbols: &SymbolBoxes, n: &Node) -> Option<(Arc<[Affine]>, boo
 }
 
 /// A stencil object's sheet, clicked as the object.
-fn hit_sheet(symbols: &SymbolBoxes, n: &Node) -> Option<(vectorcraft_geom::Rect, bool)> {
+fn hit_sheet(symbols: &SymbolBoxes, n: &Node) -> Option<(craft_geom::Rect, bool)> {
     sheet_box(symbols.document(), n)
 }
 
@@ -715,7 +715,7 @@ pub(crate) fn dependents(old: &Document, new: &Document) -> Option<Rect> {
     // change, the layers are drawn again (rare: symbols with bound stacks).
     if symbols_read_changed(old, new) {
         let all = |d: &Document, s: &SymbolBoxes| d.layers.iter().filter_map(|l| crate::brush_fx::cull_bounds(s, l)).reduce(|a, b| a.union(b));
-        return vectorcraft_geom::union_opt(all(new, &ns), all(old, &os));
+        return craft_geom::union_opt(all(new, &ns), all(old, &os));
     }
     if !doc_flags(new).targets {
         return None;
@@ -736,8 +736,8 @@ pub(crate) fn dependents(old: &Document, new: &Document) -> Option<Rect> {
             || (vectorcraft_modifiers::has_bindings(n)
                 && old.node_uncached(n.id).map(|o| vectorcraft_modifiers::bound_key(old, o)) != Some(vectorcraft_modifiers::bound_key(new, n)));
         if moved {
-            area = vectorcraft_geom::union_opt(area, crate::brush_fx::cull_bounds(&ns, n));
-            area = vectorcraft_geom::union_opt(area, old.node_uncached(n.id).and_then(|o| crate::brush_fx::cull_bounds(&os, o)));
+            area = craft_geom::union_opt(area, crate::brush_fx::cull_bounds(&ns, n));
+            area = craft_geom::union_opt(area, old.node_uncached(n.id).and_then(|o| crate::brush_fx::cull_bounds(&os, o)));
         }
     };
     fn walk(a: &Arc<Node>, depth: usize, visit: &mut dyn FnMut(&Node)) {

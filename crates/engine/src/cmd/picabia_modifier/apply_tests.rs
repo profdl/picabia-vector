@@ -2,9 +2,9 @@
 
 use std::collections::BTreeSet;
 
+use craft_geom::Affine;
 use serde_json::json;
 use vectorcraft_doc::{Document, Node, NodeId, NodeKind, Scaling};
-use vectorcraft_geom::Affine;
 
 use super::tests::{data, err, ex, id_of, put, rect, session, undo_labels};
 use crate::{EngineError, Session};
@@ -148,7 +148,7 @@ fn rotated_and_mirrored_copies_bake_exactly() {
         let got = node(&s, *c).path_data().unwrap().to_bezpath();
         let mut expected = outline.clone();
         expected.apply_affine(*t);
-        let pts = |b: &vectorcraft_geom::BezPath| -> Vec<vectorcraft_geom::Point> { b.elements().iter().filter_map(|e| e.end_point()).collect() };
+        let pts = |b: &craft_geom::BezPath| -> Vec<craft_geom::Point> { b.elements().iter().filter_map(|e| e.end_point()).collect() };
         let (a, b) = (pts(&got), pts(&expected));
         assert_eq!(a.len(), b.len());
         for (p, q) in a.iter().zip(&b) {
@@ -378,7 +378,7 @@ fn apply_draws_exactly_what_the_live_copies_drew() {
     })
     .unwrap();
     add(&mut s, r, "linearArray", json!({"count": 4, "offsetX": 60, "rotateEach": 10, "scaleEach": 1.1}));
-    let region = vectorcraft_geom::Rect::new(0.0, 0.0, 500.0, 220.0);
+    let region = craft_geom::Rect::new(0.0, 0.0, 500.0, 220.0);
     let draw = |s: &Session| vectorcraft_render::Renderer::new().render_region(doc(s), region, 1.0, true).pixels;
     let live = draw(&s);
     let g = id_of(&ex(&mut s, "modifier.apply", json!({"ids": [r.0]}))["ids"][0]);

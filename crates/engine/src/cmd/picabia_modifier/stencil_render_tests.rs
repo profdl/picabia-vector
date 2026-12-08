@@ -2,10 +2,10 @@
 //! design, bounds and clicks on the sheet, the tile output, and exports computing stale sheets
 //! first. (Ported from picabia-craft's tests that waited on the renderer.)
 
+use craft_geom::{Point, Rect};
 use serde_json::{Value, json};
 use vectorcraft_doc::NodeId;
 use vectorcraft_doc::hit::{HitOptions, hit_test, marquee};
-use vectorcraft_geom::{Point, Rect};
 
 use super::stencil_tests::{BLACK, WHITE, rect, two_tone};
 use super::tests::{ex, id_of, session};
@@ -60,7 +60,7 @@ fn apply_bakes_the_sheet_into_paths_that_draw_the_same() {
     let n = d.node(p).unwrap();
     assert!(d.node(g).is_none(), "the stencil object is replaced");
     assert!(!vectorcraft_modifiers::has_modifiers(n), "no stack: real paths");
-    assert!(matches!(n.kind, vectorcraft_doc::NodeKind::Path { rule: vectorcraft_geom::FillRule::EvenOdd, .. }), "the paper: one even-odd path");
+    assert!(matches!(n.kind, vectorcraft_doc::NodeKind::Path { rule: craft_geom::FillRule::EvenOdd, .. }), "the paper: one even-odd path");
     assert_eq!(n.geometric_bounds().unwrap(), world, "the sheet rectangle");
     assert_eq!(px(&d, world, -5.0, 50.0), [0xc8, 0xa1, 0x65, 0xff], "paper");
     assert_eq!(px(&d, world, 50.0, 50.0), [0xc8, 0xa1, 0x65, 0xff], "paper where the black square was");

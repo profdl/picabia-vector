@@ -1,7 +1,7 @@
 //! Polygon helpers: paths flattened into closed rings, ring simplification (Ramer–Douglas–Peucker)
 //! and rings written back as paths.
 
-use vectorcraft_geom::kurbo::{self, BezPath, PathEl, Point};
+use craft_geom::kurbo::{self, BezPath, PathEl, Point};
 
 /// Every subpath of `path` flattened to a closed ring of points (`tolerance` > 0, layer units),
 /// open subpaths closed (a fill paints them closed), repeated points removed. Rings with fewer

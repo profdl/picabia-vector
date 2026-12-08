@@ -10,7 +10,7 @@
 
 use crate::ops::StrokeJoin;
 use crate::ops::split_subpaths;
-use vectorcraft_geom::kurbo::{BezPath, Shape};
+use craft_geom::kurbo::{BezPath, Shape};
 
 use crate::rings;
 

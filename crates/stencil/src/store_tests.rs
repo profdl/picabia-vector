@@ -3,9 +3,9 @@
 
 use std::sync::{Arc, Mutex};
 
+use craft_geom::kurbo::Rect;
+use craft_geom::shapes;
 use vectorcraft_doc::{Appearance, Document, Node, NodeId};
-use vectorcraft_geom::kurbo::Rect;
-use vectorcraft_geom::shapes;
 
 use crate::store::{self, Inputs, MAX_ENTRIES, Sheet};
 

@@ -23,12 +23,12 @@
 //! An Image Trace result (a group of filled paths and compound paths) gathers as its paths, which
 //! is the trace → stencil path.
 
+use craft_geom::kurbo::{Affine, BezPath};
+use craft_geom::{FillRule, PathData};
 use vectorcraft_color::{Color, Paint as Fill};
 use vectorcraft_doc::appearance::{AppearanceItem, LineCap, LineJoin, StrokeAlign, StrokeLayer};
 use vectorcraft_doc::live::{Outliner, expand_deep, is_live};
 use vectorcraft_doc::{Document, Node, NodeId, NodeKind};
-use vectorcraft_geom::kurbo::{Affine, BezPath};
-use vectorcraft_geom::{FillRule, PathData};
 
 use crate::ops::{BoolOp, boolean_step, simplify_with_rule};
 use crate::{MAX_PAINTS, Paint};

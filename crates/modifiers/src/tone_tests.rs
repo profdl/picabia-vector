@@ -3,8 +3,8 @@
 
 use std::sync::atomic::Ordering;
 
+use craft_geom::{Affine, Point, Rect, shapes};
 use vectorcraft_doc::{Appearance, Document, ImageBlob, ImageObject, Node, NodeId, NodeKind};
-use vectorcraft_geom::{Affine, Point, Rect, shapes};
 
 use crate::target::DECODES;
 use crate::*;

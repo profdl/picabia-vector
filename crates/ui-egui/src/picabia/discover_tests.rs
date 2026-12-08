@@ -270,7 +270,7 @@ fn the_badge_shows_for_stacked_selected_objects_and_opens_the_section() {
     // Up and right of the bounding box's top-right corner, clear of its handle.
     let xf = app.canvas_view().expect("a view");
     let b = app.session.active().unwrap().doc.bounds_of(&[NodeId(id)], true).unwrap();
-    let corner = xf.to_screen(vectorcraft_geom::Point::new(b.x1, b.y0));
+    let corner = xf.to_screen(craft_geom::Point::new(b.x1, b.y0));
     assert!(r.left() > corner.x + 5.0 && r.bottom() < corner.y - 5.0, "{r:?} by {corner:?}");
     // A click opens the Properties panel's Modifiers section, and leaves the selection alone.
     app.picabia.modifiers_collapsed = true;

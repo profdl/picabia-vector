@@ -2,8 +2,8 @@
 //! ([`crate::handles`]): Trim's first subpath measured by arc length, and Deform's box and Bulge's
 //! extent, read exactly as the rows read them.
 
+use craft_geom::{Affine, Point, Rect, SubPath};
 use vectorcraft_doc::Node;
-use vectorcraft_geom::{Affine, Point, Rect, SubPath};
 
 use super::pieces::{Measured, pieces};
 use crate::model::Deform;

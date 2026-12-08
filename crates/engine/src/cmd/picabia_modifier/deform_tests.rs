@@ -1,9 +1,9 @@
 //! PICABIA: the `deform` geometry row through the commands: SVG export writes the deformed paths,
 //! Apply bakes them (ramped across the copies), undo restores, params are clamped with a warning.
 
+use craft_geom::{Rect, SubPath};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Document, NodeKind};
-use vectorcraft_geom::{Rect, SubPath};
 
 use super::tests::{ex, rect, session};
 use crate::Session;
@@ -19,7 +19,7 @@ fn subpaths(d: &Document) -> Vec<SubPath> {
 }
 
 fn bounds(sp: &SubPath) -> Rect {
-    vectorcraft_geom::PathData::new(vec![sp.clone()]).bounds().unwrap()
+    craft_geom::PathData::new(vec![sp.clone()]).bounds().unwrap()
 }
 
 fn add(s: &mut Session, id: u64, kind: &str, props: Value) {

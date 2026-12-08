@@ -9,7 +9,7 @@ description = "Picabia modifier stacks: the live, non-destructive per-layer modi
 workspace = true
 
 [dependencies]
-vectorcraft-geom = { workspace = true }
+craft-geom = { workspace = true }
 vectorcraft-doc = { workspace = true }
 vectorcraft-color = { workspace = true }
 serde = { workspace = true }

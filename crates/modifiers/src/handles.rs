@@ -27,9 +27,9 @@
 //! tidy, screen and the stencil have no handles. Every value is clamped to its field's range, and
 //! a drag to a point that isn't finite (or that would give a value that isn't) sets nothing.
 
+use craft_geom::{Point, Rect, Vec2};
 use serde_json::{Map, Value, json};
 use vectorcraft_doc::Node;
-use vectorcraft_geom::{Point, Rect, Vec2};
 
 use crate::eval::Guide;
 use crate::model::{

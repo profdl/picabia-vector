@@ -1,8 +1,8 @@
 //! PIC31.2b: the presets in a running world: each settles without blowing up, keeps its size,
 //! and behaves as named (jelly wobbles more and rebounds less than rubber; cloth drapes).
 
+use craft_geom::{PathData, Point, Rect, Vec2, shapes};
 use vectorcraft_doc::{Appearance, Node, NodeId};
-use vectorcraft_geom::{PathData, Point, Rect, Vec2, shapes};
 
 use crate::mesh::soft_mesh;
 use crate::pose::Pose;

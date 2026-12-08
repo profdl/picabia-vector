@@ -6,7 +6,7 @@
 //! straight moves. Lowercase letters draw as uppercase; characters the font lacks draw as a small
 //! box (check with [`font_has`]).
 
-use vectorcraft_geom::kurbo::{Point, Vec2};
+use craft_geom::kurbo::{Point, Vec2};
 
 use crate::laser::Polyline;
 

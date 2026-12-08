@@ -13,8 +13,8 @@
 //! - `populate`: `count` copies at seeded pseudo-random points inside the outline (nonzero
 //!   winding), by rejection sampling in its bounding box; `align` doesn't apply.
 
-use vectorcraft_geom::kurbo::{ParamCurve, ParamCurveArclen, ParamCurveDeriv, PathEl, PathSeg};
-use vectorcraft_geom::{Affine, BezPath, Point, Shape, Vec2};
+use craft_geom::kurbo::{ParamCurve, ParamCurveArclen, ParamCurveDeriv, PathEl, PathSeg};
+use craft_geom::{Affine, BezPath, Point, Shape, Vec2};
 
 use super::{Clamp, Ctx, Stage, StageResult, rng};
 use crate::MAX_COUNT;
@@ -98,27 +98,25 @@ fn subpaths(path: &BezPath) -> Vec<Sub> {
                 at = p;
             }
             PathEl::LineTo(p) => {
-                cur.get_or_insert_with(|| Sub { segs: Vec::new(), closed: false })
-                    .segs
-                    .push(PathSeg::Line(vectorcraft_geom::kurbo::Line::new(at, p)));
+                cur.get_or_insert_with(|| Sub { segs: Vec::new(), closed: false }).segs.push(PathSeg::Line(craft_geom::kurbo::Line::new(at, p)));
                 at = p;
             }
             PathEl::QuadTo(a, b) => {
                 cur.get_or_insert_with(|| Sub { segs: Vec::new(), closed: false })
                     .segs
-                    .push(PathSeg::Quad(vectorcraft_geom::kurbo::QuadBez::new(at, a, b)));
+                    .push(PathSeg::Quad(craft_geom::kurbo::QuadBez::new(at, a, b)));
                 at = b;
             }
             PathEl::CurveTo(a, b, c) => {
                 cur.get_or_insert_with(|| Sub { segs: Vec::new(), closed: false })
                     .segs
-                    .push(PathSeg::Cubic(vectorcraft_geom::kurbo::CubicBez::new(at, a, b, c)));
+                    .push(PathSeg::Cubic(craft_geom::kurbo::CubicBez::new(at, a, b, c)));
                 at = c;
             }
             PathEl::ClosePath => {
                 if let Some(mut s) = cur.take() {
                     if (at - start).hypot() > 1e-9 {
-                        s.segs.push(PathSeg::Line(vectorcraft_geom::kurbo::Line::new(at, start)));
+                        s.segs.push(PathSeg::Line(craft_geom::kurbo::Line::new(at, start)));
                     }
                     s.closed = true;
                     push(Some(s), &mut subs);

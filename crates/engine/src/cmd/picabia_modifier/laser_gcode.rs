@@ -12,8 +12,8 @@
 //! commands through [`super::LaserMachine`] in the session's Picabia state, which the laser link
 //! fills; without one the profile's values are used.
 
+use craft_geom::kurbo::Rect;
 use serde_json::{Map, Value, json};
-use vectorcraft_geom::kurbo::Rect;
 use vectorcraft_modifiers::StencilMaterial;
 use vectorcraft_stencil::{Gcode, GcodeParams, Head, KnifeParams, LadderParams, LaserParams, LaserSheet};
 

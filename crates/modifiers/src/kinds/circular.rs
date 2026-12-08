@@ -8,7 +8,7 @@
 //! `align`, turns it by `a_k - a_0` about its own pivot so it keeps facing along the ring.
 //! With a centre offset of 0 copy 0 is the identity.
 
-use vectorcraft_geom::{Affine, Point, Vec2};
+use craft_geom::{Affine, Point, Vec2};
 
 use super::{Clamp, Ctx, Stage, StageResult};
 use crate::eval::Guide;

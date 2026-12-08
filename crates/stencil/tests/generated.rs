@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
+use craft_geom::kurbo::{BezPath, Point, Rect, Shape};
 use vectorcraft_color::{Color, Paint as Fill};
 use vectorcraft_doc::appearance::{AppearanceItem, FillLayer};
 use vectorcraft_doc::{Appearance, Document, Node, NodeId};
-use vectorcraft_geom::kurbo::{BezPath, Point, Rect, Shape};
 use vectorcraft_modifiers::{Stencil, StencilTieMode};
 use vectorcraft_stencil::ops::split_subpaths;
 use vectorcraft_stencil::{LaserInput, LaserParams, Paint, compute, gather, laser_job, laser_svg, luminance, mm_per_unit, visible_regions};
@@ -135,7 +135,7 @@ fn floating(cut: &BezPath) -> usize {
         let mut last: Option<Point> = None;
         for el in s.elements() {
             let p = match el {
-                vectorcraft_geom::kurbo::PathEl::MoveTo(p) | vectorcraft_geom::kurbo::PathEl::LineTo(p) => *p,
+                craft_geom::kurbo::PathEl::MoveTo(p) | craft_geom::kurbo::PathEl::LineTo(p) => *p,
                 _ => continue,
             };
             if let Some(l) = last {

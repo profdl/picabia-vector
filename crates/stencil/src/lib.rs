@@ -88,7 +88,7 @@ pub use problems::{MAX_PROBLEMS, Problem, ProblemCounts, ProblemKind};
 pub use repeat::tile_cell;
 pub use visible::{Region, Visible, rgb8, visible_regions};
 
-use vectorcraft_geom::kurbo::BezPath;
+use craft_geom::kurbo::BezPath;
 
 /// The most outline points (after flattening) the whole design may have; shapes past it are left
 /// out with a warning.

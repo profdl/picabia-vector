@@ -12,8 +12,8 @@
 //! `simplifyVertices`) and [`MAX_PIECES_PER_BODY`] pieces (more: the object is its convex hull).
 //! Geometry that isn't finite, is empty, too large or has no size is refused with the reason.
 
+use craft_geom::{BezPath, PathEl, Point, Rect};
 use vectorcraft_doc::{LiveShape, Node, NodeKind, SymbolBoxes};
-use vectorcraft_geom::{BezPath, PathEl, Point, Rect};
 
 /// The most outline points one object keeps (more are simplified away).
 pub const MAX_POINTS_PER_BODY: usize = 2_000;
@@ -290,7 +290,7 @@ impl Collector<'_, '_> {
                 cur.push(p);
             }
         };
-        vectorcraft_geom::flatten(bez.iter(), self.tol, |el| match el {
+        craft_geom::flatten(bez.iter(), self.tol, |el| match el {
             PathEl::MoveTo(p) => {
                 finish(&mut cur, false, &mut rings);
                 point(p, true, &mut cur);

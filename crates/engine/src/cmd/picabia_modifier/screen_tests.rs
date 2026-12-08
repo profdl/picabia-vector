@@ -2,9 +2,9 @@
 //! undo, an image's tone read through the document (and the image gone), image ids following
 //! copies, the stencil and the laser cutting the dots.
 
+use craft_geom::{FillRule, PathData, Rect};
 use serde_json::{Value, json};
 use vectorcraft_doc::{Document, NodeId, NodeKind};
-use vectorcraft_geom::{FillRule, PathData, Rect};
 
 use super::tests::{data, err, ex, id_of, rect, session};
 use crate::Session;
@@ -36,7 +36,7 @@ fn drawn(s: &Session, id: NodeId) -> PathData {
 }
 
 fn area_in(p: &PathData, r: Rect) -> f64 {
-    let clip = vectorcraft_geom::shapes::rectangle(r);
+    let clip = craft_geom::shapes::rectangle(r);
     let cut = vectorcraft_pathops::boolean(p, FillRule::NonZero, &clip, FillRule::NonZero, vectorcraft_pathops::BoolOp::Intersect);
     vectorcraft_pathops::area(&cut, FillRule::NonZero)
 }

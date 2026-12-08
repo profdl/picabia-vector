@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use vectorcraft_geom::Rect;
+use craft_geom::Rect;
 
 use crate::eval::{Output, evaluate_in};
 use crate::model::Stack;

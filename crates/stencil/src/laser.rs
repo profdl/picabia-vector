@@ -21,8 +21,8 @@
 //! 7. The engraved label in the bottom margin.
 
 use crate::ops::{BoolOp, StrokeJoin};
+use craft_geom::kurbo::{Affine, BezPath, Point, Rect, Shape, Vec2};
 use serde_json::{Map, Value};
-use vectorcraft_geom::kurbo::{Affine, BezPath, Point, Rect, Shape, Vec2};
 use vectorcraft_modifiers::{hex_colour, parse_hex_colour};
 
 use crate::index::SegIndex;
@@ -260,7 +260,7 @@ pub(crate) fn piece(rect: Rect, cut: &BezPath, kerf: f64) -> Result<Piece, Strin
 }
 
 fn subpaths(p: &BezPath) -> usize {
-    p.elements().iter().filter(|e| matches!(e, vectorcraft_geom::kurbo::PathEl::MoveTo(_))).count()
+    p.elements().iter().filter(|e| matches!(e, craft_geom::kurbo::PathEl::MoveTo(_))).count()
 }
 
 /// A contour cleaned: repeated points and segments shorter than [`MIN_SEGMENT_MM`] merged,
