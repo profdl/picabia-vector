@@ -302,7 +302,7 @@ mod tests {
 
     #[test]
     fn only_a_launch_that_selected_the_platform_folder_reports_it() {
-        let platform = "/user/Library/Application Support/VectorCraft";
+        let platform = "/user/Library/Application Support/Picabia"; // PICABIA: own folder
         assert_eq!(selected_platform_dir_with("macos", environment, installed, None), Some(platform.into()));
         // An override that names the platform's own folder is still an override.
         let env = |key: &str| if key == "VECTORCRAFT_CONFIG_DIR" { Some(platform.into()) } else { environment(key) };
