@@ -290,6 +290,20 @@ impl Expr {
         }
         walk(&self.root)
     }
+
+    /// How many nodes the parsed tree holds: what one evaluation visits (tests).
+    #[cfg(test)]
+    pub(crate) fn nodes(&self) -> usize {
+        fn count(n: &Node) -> usize {
+            1 + match n {
+                Node::Num(_) | Node::Var(_) => 0,
+                Node::Neg(a) => count(a),
+                Node::Bin(_, a, b) => count(a) + count(b),
+                Node::Call(_, args) => args.iter().map(count).sum(),
+            }
+        }
+        count(&self.root)
+    }
 }
 
 /// Check `text` parses (for the panel's expression editor and `modifier.set`).

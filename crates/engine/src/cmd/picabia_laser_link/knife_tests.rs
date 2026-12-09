@@ -16,14 +16,13 @@ fn ex(s: &mut Session, cmd: &str, p: Value) -> Value {
 
 fn wait(s: &mut Session, secs: f64, what: &str, done: impl Fn(&Value) -> bool) -> Value {
     let end = Instant::now() + Duration::from_secs_f64(secs);
-    loop {
-        let v = ex(s, "laser.status", json!({}));
-        if done(&v) {
-            return v;
-        }
-        assert!(Instant::now() < end, "timed out waiting for {what}: {v:#}");
+    let mut v = ex(s, "laser.status", json!({}));
+    while !done(&v) && Instant::now() < end {
         std::thread::sleep(Duration::from_millis(2));
+        v = ex(s, "laser.status", json!({}));
     }
+    assert!(done(&v), "timed out waiting for {what}: {v:#}");
+    v
 }
 
 /// Connected to a fast simulator with the knife as the profile's head.

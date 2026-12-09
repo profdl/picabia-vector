@@ -23,14 +23,13 @@ fn status_of(app: &VectorcraftApp) -> Status {
 /// Poll the link until `done`.
 fn wait(app: &mut VectorcraftApp, what: &str, done: impl Fn(&Status) -> bool) -> Status {
     let end = Instant::now() + Duration::from_secs(20);
-    loop {
-        let st = status_of(app);
-        if done(&st) {
-            return st;
-        }
-        assert!(Instant::now() < end, "timed out waiting for {what}: {st:?}");
+    let mut st = status_of(app);
+    while !done(&st) && Instant::now() < end {
         std::thread::sleep(Duration::from_millis(2));
+        st = status_of(app);
     }
+    assert!(done(&st), "timed out waiting for {what}: {st:?}");
+    st
 }
 
 /// Connected to the simulator (`sim` its options), ready and Idle.

@@ -273,12 +273,16 @@ fn a_huge_stroke_weight_is_capped() {
     let mut ap = fill(red());
     ap.items.push(AppearanceItem::Stroke(StrokeLayer::new(Fill::solid(blue()), 1e200)));
     let n = Node::path(NodeId(1), shapes::rectangle(Rect::new(0.0, 0.0, 10.0, 10.0)), ap);
-    let t = std::time::Instant::now();
     let out = gather(&Document::new(612.0, 792.0), &n, &[], None);
-    assert!(t.elapsed().as_secs() < 10, "{:?}", t.elapsed());
     assert_eq!(out.paints.len(), 2);
     let bb = out.paints[1].path.bounding_box();
     assert!(bb.width() <= crate::MAX_STROKE_WIDTH + 20.0 && bb.width() > 1e5, "{bb:?}");
+    // The capped stroke's outline is as small as an ordinary one: its work didn't grow with the weight.
+    let mut plain = fill(red());
+    plain.items.push(AppearanceItem::Stroke(StrokeLayer::new(Fill::solid(blue()), 4.0)));
+    let thin = gather(&Document::new(612.0, 792.0), &Node::path(NodeId(1), shapes::rectangle(Rect::new(0.0, 0.0, 10.0, 10.0)), plain), &[], None);
+    let els = |o: &crate::Gathered| o.paints[1].path.elements().len();
+    assert!(els(&out) <= 2 * els(&thin), "{} path elements for the capped stroke, {} for a 4 pt one", els(&out), els(&thin));
     // Scaled up by a copy, still capped.
     let out = gather(&Document::new(612.0, 792.0), &n, &[Affine::scale(50.0)], None);
     assert!(out.paints[1].path.bounding_box().width() <= crate::MAX_STROKE_WIDTH + 1000.0);

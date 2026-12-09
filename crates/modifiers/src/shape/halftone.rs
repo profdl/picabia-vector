@@ -67,6 +67,13 @@ const FIT_TOLERANCE: f64 = 0.15;
 /// The outline's flattening tolerance, as a share of the sample step.
 const FLATTEN_TOLERANCE: f64 = 0.05;
 
+#[cfg(test)]
+thread_local! {
+    /// How many screens this thread has traced and how many edge booleans it has run (tests: what
+    /// a path skipped over a cap didn't cost).
+    pub(super) static WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+}
+
 /// A screen row ready to run: its params clamped, and its image resolved when its tone comes from
 /// one (`None` for the other tones; `Err` says why the image can't be read, and the row is skipped).
 #[derive(Clone, Debug, PartialEq)]
@@ -319,6 +326,8 @@ fn screen_outline(
         }
         None => bounds,
     };
+    #[cfg(test)]
+    WORK.with(|w| w.set((w.get().0 + 1, w.get().1)));
     let traced = match screen.trace(bounds, tone) {
         Ok(t) => t,
         Err(e) => {
@@ -389,6 +398,8 @@ fn clip(dots: &PathData, outline: &PathData, rule: FillRule, step: f64, run: &mu
         }
     }
     if !crossing.is_empty() {
+        #[cfg(test)]
+        WORK.with(|w| w.set((w.get().0, w.get().1 + 1)));
         let edge_dots = PathData::new(crossing);
         match vectorcraft_pathops::try_boolean(
             &edge_dots,

@@ -863,10 +863,10 @@ fn recolouring_ten_thousand_copies_stays_fast() {
     let (mut d, r) = doc();
     let src = r#"{"v":1,"stack":[{"id":"a","kind":"gridArray","rows":100,"cols":100,"gapX":3,"gapY":3},{"id":"c","kind":"color","hue":100,"jitterLightness":5}]}"#;
     set_stack(&mut d, r, Some(src));
-    let t = std::time::Instant::now();
     let a = art(&d, d.node(r).unwrap()).unwrap();
     assert_eq!(a.children().unwrap().len(), 10_000);
-    // Generous for debug builds and loaded machines; `vectorcraft-cli perf` holds the release budget.
-    // About 25 ms in the test profile; generous for loaded machines.
-    assert!(t.elapsed() < std::time::Duration::from_secs(5), "{:?}", t.elapsed());
+    // Each copy is recoloured in place: one node per copy, within the art's node budget
+    // (`vectorcraft-cli perf` holds the release time budget).
+    assert_eq!(a.count(), 1 + 10_000 * d.node(r).unwrap().count());
+    assert!(a.count() <= MAX_ART_NODES, "{}", a.count());
 }

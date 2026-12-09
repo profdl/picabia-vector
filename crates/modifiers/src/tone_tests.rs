@@ -101,12 +101,11 @@ fn image_headers_are_checked_first_failures_are_remembered_and_many_images_kept(
     let (d, sq, ids) = doc_with(&[huge], (22_000, 22_000));
     let t = DocTargets::new(&d, sq);
     let before = DECODES.load(Ordering::Relaxed);
-    let started = std::time::Instant::now();
     for _ in 0..3 {
         let e = t.tone(&ids[0].0.to_string()).unwrap_err();
         assert!(e.contains("too large"), "{e}");
     }
-    assert!(started.elapsed().as_secs_f64() < 1.0, "{:?}", started.elapsed());
+    // Three asks, one decode attempt, refused from its header (`too large`, not a decode error).
     assert_eq!(DECODES.load(Ordering::Relaxed) - before, 1, "one attempt, then remembered");
     // A truncated small file: fails to decode once, remembered.
     let mut cut = png(8, 8, |x, _| (x * 30) as u8);

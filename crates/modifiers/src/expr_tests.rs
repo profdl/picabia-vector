@@ -130,14 +130,14 @@ fn varies_says_whether_copies_differ() {
 }
 
 /// Random texts from the language's pieces and from arbitrary characters never panic, and every
-/// one parses and evaluates quickly.
+/// one that parses is a tree of at most one node per byte (one pass over the text; one evaluation
+/// visits each node once).
 #[test]
 fn fuzzed_texts_never_panic_and_stay_fast() {
     const PIECES: &[&str] = &[
         "i", "n", "t", "value", "pi", "0", "1", "2.5", ".5", "1e3", "1e400", "-", "+", "*", "/", "%", "^", "(", ")", ",", " ", "sin(", "min(",
         "max(", "clamp(", "mod(", "rand(", "atan2(", "sqrt(", "e", "E", "é", "\u{0}", "$", "..", "nan", "inf", "1e-400",
     ];
-    let start = std::time::Instant::now();
     let mut state = 7u64;
     let mut next = || {
         state = splitmix64(state);
@@ -155,6 +155,7 @@ fn fuzzed_texts_never_panic_and_stay_fast() {
         };
         if let Ok(e) = Expr::parse(&text) {
             parsed += 1;
+            assert!(e.nodes() <= text.len(), "{} nodes from {text:?}", e.nodes());
             for env in &envs {
                 let v = e.eval_or(env, 1.0);
                 assert!(v.is_finite(), "{text}");
@@ -162,23 +163,24 @@ fn fuzzed_texts_never_panic_and_stay_fast() {
         }
     }
     assert!(parsed > 100, "the fuzzer should reach valid expressions too ({parsed})");
-    assert!(start.elapsed().as_secs() < 20, "fuzzing took {:?}", start.elapsed());
 }
 
-/// The worst-case text the caps allow parses and evaluates in bounded time.
+/// The worst-case texts the caps allow parse, into trees of at most [`MAX_EXPR_LEN`] nodes: one
+/// evaluation visits each once, whatever the text.
 #[test]
 fn the_largest_texts_are_bounded() {
     let chain = "i+".repeat(MAX_EXPR_LEN / 2 - 1) + "i";
     assert!(chain.len() <= MAX_EXPR_LEN);
     let nested = format!("{}i{}", "sin(".repeat(MAX_EXPR_DEPTH - 1), ")".repeat(MAX_EXPR_DEPTH - 1));
-    let start = std::time::Instant::now();
     for text in [chain, nested] {
         let e = Expr::parse(&text).unwrap_or_else(|e| panic!("{text}: {e}"));
+        assert!(e.nodes() <= MAX_EXPR_LEN, "{} nodes from {text}", e.nodes());
         for k in 0..10_000 {
-            let _ = e.eval(&at(k, 10_000));
+            assert!(e.eval(&at(k, 10_000)).is_finite(), "{text} at copy {k}");
         }
     }
-    assert!(start.elapsed().as_secs() < 5);
+    // One byte past the cap is refused before anything is built.
+    assert!(Expr::parse(&("i+".repeat(MAX_EXPR_LEN / 2) + "i")).is_err());
 }
 
 // The model: `<field>Expr` params.

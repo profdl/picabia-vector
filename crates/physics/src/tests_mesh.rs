@@ -6,7 +6,7 @@ use std::sync::Arc;
 use craft_geom::{Affine, Anchor, PathData, Point, Rect, SubPath, shapes};
 use vectorcraft_doc::{Appearance, Node, NodeId};
 
-use crate::mesh::{MAX_CELLS_PER_BODY, MAX_PARTICLES_PER_BODY, MeshKind, soft_mesh};
+use crate::mesh::{MAX_CELL_PIECES, MAX_CELLS_PER_BODY, MAX_PARTICLES_PER_BODY, MeshKind, soft_mesh};
 use crate::shape::body_shape;
 use crate::soft::{Preset, Soft};
 
@@ -220,7 +220,7 @@ fn tiny_budgets_and_hand_made_junk_never_panic() {
             assert!(m.rest.iter().all(|q| q.x.is_finite() && q.y.is_finite()));
         }
     }
-    // Many small separate outlines: within the piece cap, quickly.
+    // Many small separate outlines: only the piece cap's worth are meshed, the rest left out.
     let kids: Vec<Arc<Node>> = (0..200)
         .map(|i| {
             Arc::new(node(
@@ -235,12 +235,10 @@ fn tiny_budgets_and_hand_made_junk_never_panic() {
         })
         .collect();
     let g = Node::group(NodeId(999), kids);
-    let t = std::time::Instant::now();
-    let r = soft_mesh(&body_shape(&g, None).unwrap(), &preset(Preset::Jelly, 2.0), 1_200);
-    assert!(t.elapsed().as_secs_f64() < 20.0, "{:?}", t.elapsed());
-    if let Ok(m) = r {
-        assert!(m.rest.len() <= 1_200 && !m.notes.is_empty());
-    }
+    let m = soft_mesh(&body_shape(&g, None).unwrap(), &preset(Preset::Jelly, 2.0), 1_200).unwrap();
+    assert!(m.rest.len() <= 1_200, "{}", m.rest.len());
+    let capped = format!("200 separate outlines (at most {MAX_CELL_PIECES})");
+    assert!(m.notes.iter().any(|n| n.contains(&capped)), "{:?}", m.notes);
 }
 
 #[test]

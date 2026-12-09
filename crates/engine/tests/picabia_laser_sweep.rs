@@ -22,10 +22,12 @@ fn status(s: &mut Session) -> Value {
 fn connect(s: &mut Session) {
     s.execute("laser.connect", &json!({"port": "sim", "sim": {"speedFactor": 1000, "timeScale": 100}})).unwrap();
     let end = Instant::now() + Duration::from_secs(10);
-    while status(s)["phase"] != "ready" {
-        assert!(Instant::now() < end, "the simulator never became ready: {}", status(s));
+    let mut v = status(s);
+    while v["phase"] != "ready" && Instant::now() < end {
         std::thread::sleep(Duration::from_millis(2));
+        v = status(s);
     }
+    assert_eq!(v["phase"], "ready", "the simulator never became ready: {v}");
 }
 
 #[test]

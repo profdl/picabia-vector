@@ -4,7 +4,7 @@
 
 use craft_geom::{Point, Rect};
 use serde_json::json;
-use vectorcraft_doc::hit::{HitOptions, hit_test, marquee};
+use vectorcraft_doc::hit::{CopyHooks, HitOptions, hit_test, marquee};
 use vectorcraft_tools::{PointerEvent, PointerKind};
 
 use super::tests::{arrayed, ex, rect};
@@ -96,12 +96,13 @@ fn clicks_follow_the_nested_budget() {
     ex(&mut s, "modifier.set", json!({"ids": [g.0], "index": 0, "props": {"count": 50}}));
     let d = &s.doc().unwrap().doc;
     assert_eq!(hit_test(d, Point::new(250.0, 1050.0), HitOptions::default()).map(|h| h.leaf), Some(r));
-    // Every click and hover tries at most MAX_PLACEMENTS placements.
-    let t = std::time::Instant::now();
-    for _ in 0..20 {
-        let _ = hit_test(d, Point::new(-500.0, -500.0), HitOptions::default());
+    // Every click and hover tries at most MAX_PLACEMENTS placements: a miss tries the group's 50
+    // copies and the member's copies inside them, and no more.
+    for p in [Point::new(-500.0, -500.0), Point::new(150.0, 50.0), Point::new(150.0, 1050.0)] {
+        assert_eq!(hit_test(d, p, HitOptions::default()).map(|h| h.leaf), None, "{p:?}");
+        let tried = CopyHooks::placements_tried();
+        assert!(tried > 50 && tried <= CopyHooks::MAX_PLACEMENTS + 1, "{p:?}: {tried} placements tried");
     }
-    assert!(t.elapsed() < std::time::Duration::from_secs(5), "{:?}", t.elapsed());
 }
 
 /// Everything drawn within the budgets stays clickable: a group copied 10 times whose member is

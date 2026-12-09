@@ -226,12 +226,13 @@ fn a_detailed_outline_stays_within_the_band_and_work_caps() {
     // Screened at 1 lpi (few cells, so it passes the anchor estimate): over the segment cap for
     // the edge's boolean, skipped with a note at once, never a huge allocation.
     let n = node(comb, black());
-    let t = std::time::Instant::now();
+    let before = super::halftone::WORK.get();
     let (m, notes) = screened(&n, json!([{"id": "s", "kind": "screen", "lpi": 1, "tone": "fixed", "amount": 50}]));
-    assert!(t.elapsed().as_secs_f64() < 1.0, "{:?}", t.elapsed());
+    assert_eq!(super::halftone::WORK.get(), before, "nothing traced or cut");
     assert_eq!(m, n);
     assert!(notes.iter().any(|s| s.contains("segments isn't screened")), "{notes:?}");
-    // Just under the cap (a comb of 9 000 teeth): screened in bounded time.
+    // Just under the cap (a comb of 9 000 teeth): traced once, and given up on while counting the
+    // edge's contacts, before the boolean.
     let mut pts = Vec::new();
     for k in 0..9_000 {
         let x = k as f64 * 0.05;
@@ -242,9 +243,9 @@ fn a_detailed_outline_stays_within_the_band_and_work_caps() {
     pts.push(Point::new(0.0, 300.0));
     let comb = PathData::new(vec![craft_geom::SubPath::polyline(&pts, true)]);
     let n = node(comb, black());
-    let t = std::time::Instant::now();
+    let (traced, cut) = super::halftone::WORK.get();
     let (m, notes) = screened(&n, json!([{"id": "s", "kind": "screen", "lpi": 4, "tone": "fixed", "amount": 50}]));
-    assert!(t.elapsed().as_secs_f64() < 2.0, "{:?}", t.elapsed());
+    assert_eq!(super::halftone::WORK.get(), (traced + 1, cut), "one trace, no boolean");
     assert_eq!(m, n);
     assert!(notes.iter().any(|s| s.contains("too often to cut")), "{notes:?}");
     // A detailed but ordinary edge (a 4 000-sided polygon) is screened.

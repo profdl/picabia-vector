@@ -1,7 +1,5 @@
 //! Tests for the circular, grid, mirror, transformEach and randomize kinds and for stacking.
 
-use std::time::{Duration, Instant};
-
 use craft_geom::{Affine, Point, Rect};
 use serde_json::{Value, json};
 
@@ -77,14 +75,20 @@ fn grid_gap_is_between_bounds() {
 
 #[test]
 fn grid_over_the_cap_is_not_allocated() {
-    let t = Instant::now();
-    let out = eval(json!([
+    let rows = json!([
         {"id": "a", "kind": "linearArray", "count": 10},
         {"id": "g", "kind": "gridArray", "rows": 1000, "cols": 1000},
-    ]));
+    ]);
+    let out = eval(rows.clone());
     assert_eq!(out.instances.len(), 10);
     assert!(out.warnings.iter().any(|w| w.modifier.as_deref() == Some("g")));
-    assert!(t.elapsed() < Duration::from_secs(2));
+    // Only the linear row made copies.
+    assert_eq!(out.array_stages.iter().map(|s| s.copies).collect::<Vec<_>>(), [10]);
+    // The grid's stage, after the 10 copies, only counts the copies it would make: none is built.
+    let grid = &stack(rows).modifiers[1].kind;
+    let ctx = crate::kinds::Ctx { pivot: B.center(), bounds: B, n_prev: 10 };
+    let st = crate::kinds::stage(grid, &ctx, &NoTargets, &Default::default());
+    assert!(matches!(st.stage, crate::kinds::Stage::TooMany(n) if n * 10 > MAX_INSTANCES_PER_NODE));
 }
 
 #[test]
@@ -258,7 +262,6 @@ fn grid_x_circular_x_transform_each_composition() {
 
 #[test]
 fn the_cap_keeps_the_stages_that_fit_and_never_hangs() {
-    let t = Instant::now();
     let out = eval(json!([
         {"id": "a", "kind": "gridArray", "rows": 100, "cols": 10},
         {"id": "b", "kind": "circularArray", "count": 10},
@@ -268,10 +271,15 @@ fn the_cap_keeps_the_stages_that_fit_and_never_hangs() {
     assert_eq!(out.instances.len(), 10_000);
     assert!(out.warnings.iter().any(|w| w.modifier.as_deref() == Some("c")), "{:?}", out.warnings);
     assert!(out.instances.iter().all(|i| i.transform.is_finite()));
+    // The rows that fit made their copies; the one over the cap and the rows after it made none.
+    assert_eq!(out.array_stages.iter().map(|s| s.copies).collect::<Vec<_>>(), [1000, 10]);
     let many: Vec<Value> = (0..64).map(|i| json!({"id": format!("m{i}"), "kind": "gridArray", "rows": 1000, "cols": 1000})).collect();
     let out = eval(Value::Array(many));
     assert_eq!(out.instances.len(), 1);
-    assert!(t.elapsed() < Duration::from_secs(5), "{:?}", t.elapsed());
+    // The first row stops the stack: no copies made, and the 63 after it are never run.
+    assert!(out.array_stages.is_empty(), "{:?}", out.array_stages);
+    let warned: Vec<_> = out.warnings.iter().filter_map(|w| w.modifier.as_deref()).collect();
+    assert_eq!(warned, ["m0"], "{:?}", out.warnings);
 }
 
 #[test]

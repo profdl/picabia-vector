@@ -462,6 +462,20 @@ impl LaserLink {
         self.worker = Some(w);
     }
 
+    /// The last connection's worker has ended and was joined: its close finished within the
+    /// budget rather than giving up on it (tests).
+    #[cfg(test)]
+    pub(super) fn worker_joined(&self) -> bool {
+        self.worker.as_ref().is_some_and(|w| w.handle.is_none())
+    }
+
+    /// The connection's shared state, held weakly: it is gone once the session and the worker
+    /// thread have both let go of it (tests).
+    #[cfg(test)]
+    pub(super) fn worker_state(&self) -> Option<std::sync::Weak<Mutex<Shared>>> {
+        self.worker.as_ref().map(|w| Arc::downgrade(&w.shared))
+    }
+
     /// A job is running or paused.
     pub(super) fn job_active(&self) -> bool {
         self.is_open() && self.with(|sh| sh.snap.job.as_ref().is_some_and(|j| j.state.is_active())).unwrap_or(false)

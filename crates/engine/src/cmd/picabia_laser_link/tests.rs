@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use kurbo::Rect;
 use serde_json::{Value, json};
 
-use super::{MachineFrame, NOT_ARMED, PortRow, check_gcode, check_line, check_placement, gcode_bounds};
+use super::{MachineFrame, NOT_ARMED, PortRow, STATUS_LOG_LINES, check_gcode, check_line, check_placement, gcode_bounds};
 use crate::{EngineError, Session};
 
 /// Fast enough to finish a job in well under a second.
@@ -37,14 +37,13 @@ fn st(s: &mut Session) -> Value {
 /// Poll `laser.status` until `done` (panics with the last status after `secs`).
 fn wait(s: &mut Session, secs: f64, what: &str, done: impl Fn(&Value) -> bool) -> Value {
     let end = Instant::now() + Duration::from_secs_f64(secs);
-    loop {
-        let v = st(s);
-        if done(&v) {
-            return v;
-        }
-        assert!(Instant::now() < end, "timed out waiting for {what}: {v:#}");
+    let mut v = st(s);
+    while !done(&v) && Instant::now() < end {
         std::thread::sleep(Duration::from_millis(2));
+        v = st(s);
     }
+    assert!(done(&v), "timed out waiting for {what}: {v:#}");
+    v
 }
 
 /// Connected to the simulator with `sim` options, ready and Idle.
@@ -401,9 +400,9 @@ fn disconnect_mid_job_stops_it_first() {
     let mut s = connected(slow());
     start(&mut s, job(20));
     wait(&mut s, 10.0, "burning", |v| v["simStats"]["burnMm"].as_f64().unwrap() > 1.0);
-    let t = Instant::now();
     let v = ex(&mut s, "laser.disconnect", json!({}));
-    assert!(t.elapsed() < Duration::from_millis(1200), "{:?}", t.elapsed());
+    // The worker ended within the disconnect's budget: joined, not left closing.
+    assert!(s.picabia.laser.worker_joined(), "the worker was still running when the disconnect gave up on it");
     assert_eq!(v["connected"], false);
     assert_eq!(job_state(&v), "stopped");
     assert!(v["simStats"]["resets"].as_u64().unwrap() >= 1, "the machine was reset (beam off) before the port closed: {v}");
@@ -438,10 +437,9 @@ fn quitting_and_dropping_stop_a_job_quickly() {
     let mut s = connected(slow());
     start(&mut s, job(20));
     wait(&mut s, 10.0, "burning", |v| v["simStats"]["burnMm"].as_f64().unwrap() > 1.0);
-    let t = Instant::now();
     s.laser_shutdown();
-    let took = t.elapsed();
-    assert!(took < Duration::from_millis(700), "{took:?}");
+    // The worker ended within the shutdown budget: joined, not left closing.
+    assert!(s.picabia.laser.worker_joined(), "the worker was still running when the shutdown gave up on it");
     let v = st(&mut s);
     assert_eq!(v["connected"], false);
     assert_eq!(job_state(&v), "stopped");
@@ -450,9 +448,11 @@ fn quitting_and_dropping_stop_a_job_quickly() {
     let mut s = connected(slow());
     start(&mut s, job(20));
     wait(&mut s, 10.0, "running", |v| job_state(v) == "running");
-    let t = Instant::now();
+    let state = s.picabia.laser.worker_state().expect("a connected link");
     drop(s);
-    assert!(t.elapsed() < Duration::from_millis(700), "{:?}", t.elapsed());
+    // Nothing holds the link's state any more: the worker thread ended within the shutdown
+    // budget (a worker the drop gave up on would still hold it).
+    assert!(state.upgrade().is_none(), "the worker was still running when the drop gave up on it");
 }
 
 #[test]
@@ -683,8 +683,10 @@ fn junk_params_on_every_laser_command() {
     }
 }
 
-/// A long job through `laser.start` against the simulator at a high speed: wall time, lines per
-/// second, and how long `laser.status` takes meanwhile.
+/// A long job through `laser.start` against the simulator at a high speed streams to the end, and
+/// `laser.status` meanwhile copies a bounded snapshot (the last log lines and the job's counts),
+/// never the job's lines: its work doesn't grow with the job. Wall time and lines per second are
+/// printed.
 #[test]
 fn a_100k_line_job_streams_and_status_stays_fast() {
     let mut s = connected(json!({"speedFactor": 100000, "timeScale": 1000}));
@@ -698,29 +700,30 @@ fn a_100k_line_job_streams_and_status_stays_fast() {
     let v = start(&mut s, json!({"gcode": text}));
     let lines = v["started"]["lines"].as_u64().unwrap();
     assert!(lines > 100_000, "{lines}");
-    let mut slowest = Duration::ZERO;
-    let mut polls = 0u32;
+    let end = Instant::now() + Duration::from_secs(120);
+    let (mut biggest, mut polls) = (0usize, 0u32);
+    let mut v = st(&mut s);
     loop {
-        let q = Instant::now();
-        let v = st(&mut s);
-        slowest = slowest.max(q.elapsed());
         polls += 1;
-        if job_state(&v) == "done" {
-            assert_eq!(v["simStats"]["beamOnTravelMm"], 0.0);
-            assert_eq!(v["simStats"]["overflows"], 0);
+        biggest = biggest.max(v.to_string().len());
+        let logged = v["log"].as_array().map_or(0, Vec::len);
+        assert!(logged <= STATUS_LOG_LINES, "{logged} log lines in one status");
+        if job_state(&v) != "running" || Instant::now() >= end {
             break;
         }
-        assert!(job_state(&v) == "running", "{v}");
-        assert!(t.elapsed() < Duration::from_secs(120), "{v}");
         std::thread::sleep(Duration::from_millis(5));
+        v = st(&mut s);
     }
+    assert_eq!(job_state(&v), "done", "{v}");
+    assert_eq!(v["simStats"]["beamOnTravelMm"], 0.0);
+    assert_eq!(v["simStats"]["overflows"], 0);
+    // Every status was a small fraction of the job's text.
+    assert!(biggest * 100 < text.len(), "a status of {biggest} bytes for a job of {} bytes", text.len());
     let wall = t.elapsed().as_secs_f64();
     eprintln!(
-        "TIMING laser.start 100k: {lines} lines in {wall:.2} s wall = {:.0} lines/s; laser.status slowest {:.3} ms over {polls} polls",
-        lines as f64 / wall,
-        slowest.as_secs_f64() * 1000.0
+        "TIMING laser.start 100k: {lines} lines in {wall:.2} s wall = {:.0} lines/s; laser.status at most {biggest} bytes over {polls} polls",
+        lines as f64 / wall
     );
-    assert!(slowest < Duration::from_millis(20), "laser.status took {slowest:?}");
 }
 
 #[test]

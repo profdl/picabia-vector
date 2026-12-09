@@ -42,6 +42,19 @@ pub struct CopyHooks {
 
 static HOOKS: OnceLock<CopyHooks> = OnceLock::new();
 
+impl CopyHooks {
+    /// How many placements this thread's last click or hover tried for the last top-level object
+    /// with copies it reached, the one over [`MAX_PLACEMENTS`] that gave up included: what the cap
+    /// bounds (tests).
+    pub fn placements_tried() -> usize {
+        TRIED.with(std::cell::Cell::get)
+    }
+
+    /// The most placements a click tries for one top-level object with copies (see
+    /// [`MAX_PLACEMENTS`]).
+    pub const MAX_PLACEMENTS: usize = MAX_PLACEMENTS;
+}
+
 /// The most placements (an object under one copy's transform) a click tries for one top-level
 /// object with copies, its members' copies included: as many as the renderer can draw for it (its
 /// own copies, at most `MAX_INSTANCES_PER_NODE`, plus its members' inside them, at most
