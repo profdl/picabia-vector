@@ -524,7 +524,6 @@ fn shown_task_bar(app: &mut VectorcraftApp, ui: &mut Ui, space: &CanvasSpace) ->
             if offer.fonts {
                 crate::panels::character::task_bar(app, ui);
             }
-            crate::picabia::task_bar::button(app, ui); // PICABIA: the Modifiers button, before the chips (PIC3.4)
             for chip in &offer.chips {
                 match chip {
                     Chip::Fill | Chip::Stroke => {
@@ -571,6 +570,7 @@ fn shown_task_bar(app: &mut VectorcraftApp, ui: &mut Ui, space: &CanvasSpace) ->
                     }
                 }
             }
+            crate::picabia::task_bar::button(app, ui); // PICABIA: the Modifiers button, after the chips (PIC3.4)
         });
     let (rect, hide) = (shown.output.rect, shown.output.hide);
     if let Some((layer, opacity)) = layer {

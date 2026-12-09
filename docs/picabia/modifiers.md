@@ -29,11 +29,12 @@ places that are (PIC3.4):
   the selection, one undo step. The same menu is Add New Effect (`fx`) ▸ Modifiers in the
   Appearance panel and the Properties panel's `fx` button, and Object ▸ Modifiers lists the same
   entries in the same groups (separators instead of headings).
-- **The Contextual Task Bar's Modifiers button** (a stack-of-squares glyph, after the bar's labelled
-  buttons and before the Fill chip) opens the Add Modifier menu; when a selected object has
+- **The Contextual Task Bar's Modifiers button** (a stack-of-squares glyph, the bar's last member
+  before its More Options button) opens the Add Modifier menu; when a selected object has
   modifiers, the menu starts with **Show Modifiers** (opens the Properties panel with the section
   open and scrolled to), **Apply Modifiers** and **Remove All Modifiers**. The button is left out
-  when the bar would no longer fit the canvas with it.
+  when it and More Options do not fit the bar's last row, so it never adds a row to the bar in a
+  narrow canvas; Object ▸ Modifiers and the Properties panel reach the same entries there.
 - **The canvas badge.** When one to eight selected objects have a stack, each shows a small tag
   just outside its bounding box's top-right corner (8 points out on the diagonal, clear of the
   handles): the glyph and the number of rows, tooltip "3 modifiers — click to show". It is drawn
