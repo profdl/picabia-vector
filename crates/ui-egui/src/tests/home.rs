@@ -132,7 +132,8 @@ fn home_title_after(app: &mut VectorcraftApp, ctx: &egui::Context, size: egui::V
     let titles: Vec<egui::Rect> = crate::tests_labels::painted_shapes(&out.shapes)
         .into_iter()
         .filter_map(|(shape, transform, _)| match shape {
-            egui::Shape::Text(t) if t.galley.text() == "Welcome to VectorCraft" => Some(transform * t.visual_bounding_rect()),
+            // PICABIA: the title says Picabia, not VectorCraft.
+            egui::Shape::Text(t) if t.galley.text() == crate::picabia::rename("Welcome to VectorCraft") => Some(transform * t.visual_bounding_rect()),
             _ => None,
         })
         .collect();
