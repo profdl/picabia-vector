@@ -112,15 +112,15 @@ pub(super) fn copies(symbols: &SymbolBoxes, n: &Node) -> Option<Arc<Node>> {
     (h.art)(symbols, n)
 }
 
-/// Whether a marquee `r` touches `n` through its copies or, for a stencil, its sheet (anywhere on
+/// Whether a marquee (`meets` tests a box against it) touches `n` through its copies or, for a stencil, its sheet (anywhere on
 /// it, as a click); `None`: `n` has neither, test it as usual. `touch` tests the copies' group.
-pub(super) fn touches(symbols: &SymbolBoxes, n: &Node, r: craft_geom::Rect, touch: &dyn Fn(&Node) -> bool) -> Option<bool> {
+pub(super) fn touches(symbols: &SymbolBoxes, n: &Node, meets: &dyn Fn(craft_geom::Rect) -> bool, touch: &dyn Fn(&Node) -> bool) -> Option<bool> {
     let h = HOOKS.get()?;
     if !(h.has)(n) || plain(n.id) {
         return None;
     }
     if let Some((sheet, only)) = (h.sheet)(symbols, n) {
-        if sheet.intersect(r).area() > 0.0 || sheet.contains(r.origin()) {
+        if meets(sheet) {
             return Some(true);
         }
         if only {
