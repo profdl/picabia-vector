@@ -59,7 +59,7 @@ fn dots(n: &Node) -> &PathData {
 /// The inked area of `n`'s path (by its fill rule).
 fn inked(n: &Node) -> f64 {
     let NodeKind::Path { path, rule, .. } = &n.kind else { panic!("a path") };
-    vectorcraft_pathops::area(path, *rule)
+    craft_pathops::area(path, *rule)
 }
 
 fn fixed(spot: &str, amount: f64) -> Value {
@@ -190,8 +190,8 @@ fn the_fill_gives_the_tone_solid_and_gradient() {
     assert!(notes.is_empty(), "{notes:?}");
     let half = |x0: f64| {
         let clip = shapes::rectangle(Rect::new(x0, 0.0, x0 + 100.0, 200.0));
-        let p = vectorcraft_pathops::boolean(dots(&m), FillRule::NonZero, &clip, FillRule::NonZero, vectorcraft_pathops::BoolOp::Intersect);
-        vectorcraft_pathops::area(&p, FillRule::NonZero) / 20_000.0
+        let p = craft_pathops::boolean(dots(&m), FillRule::NonZero, &clip, FillRule::NonZero, craft_pathops::BoolOp::Intersect);
+        craft_pathops::area(&p, FillRule::NonZero) / 20_000.0
     };
     let (left, right) = (half(0.0), half(100.0));
     assert!((left - 0.75).abs() < 0.05 && (right - 0.25).abs() < 0.05, "{left} {right}");
@@ -328,14 +328,8 @@ fn an_image_gives_the_tone_where_it_sits_and_a_missing_one_skips_the_row() {
     let right = Rect::new(150.0, 0.0, 200.0, 200.0);
     let inside = |r: Rect| dots(&m).subpaths.iter().filter(|s| s.anchors.iter().all(|a| r.contains(a.p))).count();
     let all = |r: Rect| {
-        vectorcraft_pathops::area(
-            &vectorcraft_pathops::boolean(
-                dots(&m),
-                FillRule::NonZero,
-                &shapes::rectangle(r),
-                FillRule::NonZero,
-                vectorcraft_pathops::BoolOp::Intersect,
-            ),
+        craft_pathops::area(
+            &craft_pathops::boolean(dots(&m), FillRule::NonZero, &shapes::rectangle(r), FillRule::NonZero, craft_pathops::BoolOp::Intersect),
             FillRule::NonZero,
         )
     };
@@ -434,7 +428,7 @@ fn groups_compounds_and_other_objects() {
     let (m, _) = screened(&c, fixed("round", 50.0));
     let NodeKind::Compound { children, .. } = &m.kind else { panic!() };
     assert_eq!(children.len(), 1);
-    let area = vectorcraft_pathops::area(children[0].path_data().unwrap(), FillRule::NonZero);
+    let area = craft_pathops::area(children[0].path_data().unwrap(), FillRule::NonZero);
     let ring = std::f64::consts::PI * (100.0f64.powi(2) - 50.0f64.powi(2));
     assert!((area / ring - 0.5).abs() < 0.04, "{}", area / ring);
 }

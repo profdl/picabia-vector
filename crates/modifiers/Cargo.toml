@@ -14,4 +14,4 @@ vectorcraft-doc = { workspace = true }
 vectorcraft-color = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-vectorcraft-pathops = { workspace = true }
+craft-pathops = { workspace = true }

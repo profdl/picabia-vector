@@ -12,9 +12,10 @@ workspace = true
 craft-geom = { workspace = true }
 vectorcraft-color = { workspace = true }
 vectorcraft-doc = { workspace = true }
-vectorcraft-pathops = { workspace = true }
+craft-pathops = { workspace = true }
 vectorcraft-modifiers = { workspace = true }
-linesweeper = { workspace = true }
+# The same sweep craft-pathops runs (patched to craft-libs in the root [patch.crates-io]).
+linesweeper = "0.5"
 serde_json = { workspace = true }
 
 [dev-dependencies]

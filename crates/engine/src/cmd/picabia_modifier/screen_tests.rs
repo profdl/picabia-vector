@@ -37,8 +37,8 @@ fn drawn(s: &Session, id: NodeId) -> PathData {
 
 fn area_in(p: &PathData, r: Rect) -> f64 {
     let clip = craft_geom::shapes::rectangle(r);
-    let cut = vectorcraft_pathops::boolean(p, FillRule::NonZero, &clip, FillRule::NonZero, vectorcraft_pathops::BoolOp::Intersect);
-    vectorcraft_pathops::area(&cut, FillRule::NonZero)
+    let cut = craft_pathops::boolean(p, FillRule::NonZero, &clip, FillRule::NonZero, craft_pathops::BoolOp::Intersect);
+    craft_pathops::area(&cut, FillRule::NonZero)
 }
 
 #[test]
@@ -73,7 +73,7 @@ fn a_screen_is_written_to_svg_and_apply_bakes_it() {
     ex(&mut t, "document.open", json!({"name": "screen.svg", "dataBase64": vectorcraft_format::base64_encode(svg.as_bytes()), "editingData": false}));
     let written = all_paths(doc(&t));
     assert!(written.subpaths.len() > 30, "dots: {}", written.subpaths.len());
-    let share = vectorcraft_pathops::area(&written, FillRule::NonZero) / 10_000.0;
+    let share = craft_pathops::area(&written, FillRule::NonZero) / 10_000.0;
     assert!((share - 0.3).abs() < 0.03, "{share}");
     for a in written.subpaths.iter().flat_map(|sp| &sp.anchors) {
         assert!((-0.05..=100.05).contains(&a.p.x) && (-0.05..=100.05).contains(&a.p.y), "{:?} outside the square", a.p);
@@ -84,7 +84,7 @@ fn a_screen_is_written_to_svg_and_apply_bakes_it() {
     assert_eq!(out["warnings"], json!([]));
     let baked = all_paths(doc(&s));
     assert_eq!(baked.subpaths.len(), written.subpaths.len());
-    let baked_area = vectorcraft_pathops::area(&baked, FillRule::NonZero);
+    let baked_area = craft_pathops::area(&baked, FillRule::NonZero);
     assert!((baked_area / 10_000.0 - share).abs() < 1e-3, "baked as written: {baked_area}");
     ex(&mut s, "edit.undo", json!({}));
     assert_eq!(data(&s, r), before);

@@ -293,17 +293,17 @@ impl G<'_> {
         let align = if closed { s.align } else { StrokeAlign::Center };
         let full = if align == StrokeAlign::Center { width } else { 2.0 * width };
         let cap = match s.cap {
-            LineCap::Butt => vectorcraft_pathops::Cap::Butt,
-            LineCap::Round => vectorcraft_pathops::Cap::Round,
-            LineCap::Square => vectorcraft_pathops::Cap::Square,
+            LineCap::Butt => craft_pathops::Cap::Butt,
+            LineCap::Round => craft_pathops::Cap::Round,
+            LineCap::Square => craft_pathops::Cap::Square,
         };
         let join = match s.join {
-            LineJoin::Miter => vectorcraft_pathops::Join::Miter,
-            LineJoin::Round => vectorcraft_pathops::Join::Round,
-            LineJoin::Bevel => vectorcraft_pathops::Join::Bevel,
+            LineJoin::Miter => craft_pathops::Join::Miter,
+            LineJoin::Round => craft_pathops::Join::Round,
+            LineJoin::Bevel => craft_pathops::Join::Bevel,
         };
         let miter = if s.miter_limit.is_finite() { s.miter_limit } else { 4.0 };
-        let ring = vectorcraft_pathops::outline_stroke(&PathData::from_bezpath(&spine), full, cap, join, miter).to_bezpath();
+        let ring = craft_pathops::outline_stroke(&PathData::from_bezpath(&spine), full, cap, join, miter).to_bezpath();
         if ring.elements().is_empty() {
             return None;
         }

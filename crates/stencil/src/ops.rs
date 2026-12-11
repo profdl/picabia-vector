@@ -2,12 +2,12 @@
 //! plus the small path helpers the pipeline shares. Region offset, opening and closing are in
 //! [`crate::offset`].
 //!
-//! Why not `vectorcraft_pathops::try_boolean`: VectorCraft's booleans work on `PathData` and tidy
+//! Why not `craft_pathops::try_boolean`: VectorCraft's booleans work on `PathData` and tidy
 //! their result for editing (split curve pieces refitted, contours thinner than its 0.01-point
 //! precision dropped). The stencil runs dozens of booleans per sheet on flattened polygons and
 //! relies on the sweep's raw contours (plain, non-overlapping, outer contours wound positively,
 //! holes negatively, nothing dropped) for the islands, the paper and the checks. Both use the same
-//! sweep (`linesweeper`, the workspace version), so the geometry agrees.
+//! sweep (`linesweeper`, the version craft-pathops uses), so the geometry agrees.
 //!
 //! Results are even-odd plain contours; non-zero reads them the same.
 

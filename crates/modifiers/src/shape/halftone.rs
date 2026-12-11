@@ -4,7 +4,7 @@
 //! [`crate::screen`] is sampled over the path's bounds and contoured by Picabia's own marching
 //! squares ([`crate::contour`]); the rings are fitted with curves (Simplify's least-squares fit,
 //! within a fraction of the sample step), then clipped to the path's outline with Pathfinder's
-//! intersect (`vectorcraft_pathops`). The dots have no stroke. Their ink (the lead's decision,
+//! intersect (`craft_pathops`). The dots have no stroke. Their ink (the lead's decision,
 //! PIC20.5d): with the tone read from the path's paint (`fill`) they are **black**, the paint giving
 //! the tone only (inking them in the paint they read would darken twice); with a fixed or an image
 //! tone they take the path's fill (its stroke's paint when it has no fill; black with neither),
@@ -355,8 +355,8 @@ fn screen_outline(
 /// corners.
 fn fit(rings: &[Ring], step: f64, spot: SpotShape) -> PathData {
     let corner_angle_deg = if matches!(spot, SpotShape::Round | SpotShape::Ellipse) { 70.0 } else { 35.0 };
-    let opts = vectorcraft_pathops::SimplifyOptions { tolerance: step * FIT_TOLERANCE, corner_angle_deg, ..Default::default() };
-    vectorcraft_pathops::simplify_with(&PathData::new(rings.iter().map(Ring::to_subpath).collect()), &opts)
+    let opts = craft_pathops::SimplifyOptions { tolerance: step * FIT_TOLERANCE, corner_angle_deg, ..Default::default() };
+    craft_pathops::simplify_with(&PathData::new(rings.iter().map(Ring::to_subpath).collect()), &opts)
 }
 
 /// `dots` clipped to `outline` (filled by `rule`): the dots inside kept, those outside dropped, those
@@ -401,13 +401,13 @@ fn clip(dots: &PathData, outline: &PathData, rule: FillRule, step: f64, run: &mu
         #[cfg(test)]
         WORK.with(|w| w.set((w.get().0, w.get().1 + 1)));
         let edge_dots = PathData::new(crossing);
-        match vectorcraft_pathops::try_boolean(
+        match craft_pathops::try_boolean(
             &edge_dots,
             FillRule::NonZero,
             outline,
             rule,
-            vectorcraft_pathops::BoolOp::Intersect,
-            vectorcraft_pathops::DEFAULT_PRECISION,
+            craft_pathops::BoolOp::Intersect,
+            craft_pathops::DEFAULT_PRECISION,
         ) {
             Ok(cut) => kept.extend(clockwise(cut).subpaths),
             Err(e) => run.note(format!("Screen couldn't cut the dots at the outline's edge ({e}); those dots are left out")),
