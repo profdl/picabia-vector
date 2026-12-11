@@ -14,7 +14,7 @@ vectorcraft-color = { workspace = true }
 vectorcraft-doc = { workspace = true }
 vectorcraft-text = { workspace = true }
 vectorcraft-effects = { workspace = true }
-vectorcraft-pathops = { workspace = true }
+craft-pathops = { workspace = true }
 vectorcraft-brush = { workspace = true }
 # PICABIA: modifier copies (src/picabia.rs).
 vectorcraft-modifiers = { workspace = true }
