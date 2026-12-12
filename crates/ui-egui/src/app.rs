@@ -500,12 +500,12 @@ impl VectorcraftApp {
 
     /// A window's raw input, before egui and the keys read it (the host's `raw_input_hook`).
     pub fn raw_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        crate::picabia_laser_window::note_stop_shortcut(self, raw); // PICABIA: Shift+Esc stops the laser, before the keys are read
         self.raw_input_with_removed_keys(ctx, raw, |_| {});
     }
 
     /// Reports the original indices of key events removed from this input.
     pub fn raw_input_with_removed_keys(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput, removed: impl FnMut(usize)) {
+        crate::picabia_laser_window::note_stop_shortcut(self, raw); // PICABIA: Shift+Esc stops the laser, before the keys are read
         // AppKit consumes the key-down and winit can already have queued its key-up.
         // Poll before the runtime orders the press and release in this frame's input.
         if let Some(menu) = self.services.native_menu.as_mut() {
