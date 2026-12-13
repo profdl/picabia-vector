@@ -16,7 +16,7 @@ source.
 The Appearance panel isn't open in the Essentials workspace, so modifiers are reachable from the
 places that are (PIC3.4):
 
-- **Properties panel ▸ Modifiers.** A section between Appearance and Align, shown whenever objects
+- **Properties panel ▸ Modifiers.** A section right after Align (below Appearance), shown whenever objects
   are selected. Its header shows the number of rows and collapses the section (remembered for the
   session). Open, it shows the same rows as the Appearance panel (eye, kind and copy count such as
   "Linear Array ×6", the disclosure that opens the row's fields, the `⋯` menu, the copy count and

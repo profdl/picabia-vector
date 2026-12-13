@@ -252,7 +252,6 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, first: Option<&Node>, n_sel: usiz
         crate::dialogs::dimension::properties_section(app, ui);
     }
     appearance_section::appearance_section(app, ui);
-    crate::picabia::properties::section(app, ui); // PICABIA: the Modifiers section (PIC3.4)
     section(tl!("Align")).show(ui, |ui, _| {
         Row::new().wrap(true).show(ui, |ui, _| {
             super::align::align_buttons(app, ui);
@@ -260,6 +259,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui, first: Option<&Node>, n_sel: usiz
             more_options(ui, "align", tl!("More Align options"));
         });
     });
+    crate::picabia::properties::section(app, ui); // PICABIA: the Modifiers section (PIC3.4), after Align so Align stays in view
     if n_sel > 1 {
         section(tl!("Pathfinder")).show(ui, |ui, _| {
             Row::new().show(ui, |ui, _| {

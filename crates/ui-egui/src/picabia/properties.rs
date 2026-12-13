@@ -1,4 +1,4 @@
-//! PICABIA (PIC3.4): the Properties panel's Modifiers section, between Appearance and Align
+//! PICABIA (PIC3.4): the Properties panel's Modifiers section, right after Align
 //! (`panels::properties::show` calls [`section`]), so modifiers are found from the panel that is
 //! always open in the Essentials workspace.
 //!

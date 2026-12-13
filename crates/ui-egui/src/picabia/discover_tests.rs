@@ -77,7 +77,7 @@ fn arrayed() -> (VectorcraftApp, u64) {
 }
 
 #[test]
-fn properties_shows_the_modifiers_section_between_appearance_and_align() {
+fn properties_shows_the_modifiers_section_after_align() {
     let (mut app, id) = arrayed();
     let ctx = ctx();
     props(&mut app, &ctx, vec![]);
@@ -85,7 +85,7 @@ fn properties_shows_the_modifiers_section_between_appearance_and_align() {
     for label in ["Modifiers", "Linear Array  ×6", "6 copies", "Apply", "+ Add Modifier"] {
         assert!(has(&texts, label), "{label}: {texts:?}");
     }
-    assert!(y(&texts, "Appearance") < y(&texts, "Modifiers") && y(&texts, "+ Add Modifier") < y(&texts, "Align"), "{texts:?}");
+    assert!(y(&texts, "Appearance") < y(&texts, "Align") && y(&texts, "Align") < y(&texts, "Modifiers"), "{texts:?}");
     // The row's disclosure opens its fields (kept with the Appearance panel's rows).
     crate::panels::set_pstate(&ctx, &format!("pc-open-{id}-m1"), true);
     let texts = props(&mut app, &ctx, vec![]);
