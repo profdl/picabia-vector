@@ -360,6 +360,18 @@ fn announce_location_changes(app: &mut VectorcraftApp, ui: &Ui) {
     }
 }
 
+/// For a gradient, settles Location selections with [`announce_location_changes`] and returns the gradient read again
+/// afterwards, so the stops editor and the fields draw the stops the selection was settled against, even when an edit
+/// earlier in the pass (Reverse Gradient, a preset) changed them. Without a gradient, or when none is shown after
+/// settlement, `g` is returned unchanged.
+fn settle_location_changes(app: &mut VectorcraftApp, ui: &Ui, g: GradientPaint, is_grad: bool) -> GradientPaint {
+    if !is_grad {
+        return g;
+    }
+    announce_location_changes(app, ui);
+    current(app).unwrap_or(g)
+}
+
 /// Ends tracking of a non-retired Location gesture whose `event` belongs to it but must not write: its recorded
 /// interaction is no longer open, or the gradient it began on is no longer shown. In the first case the gesture
 /// settles its selection and retires. In the second case a preview the gesture opened and still owns ends on `Commit`
@@ -465,7 +477,9 @@ fn scrub_of(app: &VectorcraftApp) -> Option<&LocationScrub> {
 }
 
 /// Discards a written Location gesture's remaining events when a selection clears its open preview's stop choice.
-fn retire_selected_location_scrub(app: &mut VectorcraftApp) {
+/// The app also calls it after every command, so a stop selected during the preview stays selected when a later
+/// command commits the preview before the next panel pass.
+pub(crate) fn retire_selected_location_scrub(app: &mut VectorcraftApp) {
     if app.ui.gradient_panel.location_scrub.as_ref().is_some_and(|s| owns_location_interaction(s, app) && !app.session.previews_stop())
         && let Some(s) = app.ui.gradient_panel.location_scrub.as_mut()
     {
@@ -629,12 +643,20 @@ pub(crate) fn draw_radios(app: &mut VectorcraftApp, ui: &mut Ui) {
 }
 
 /// Do the panel, the stop popover and swatch drops edit the points of `g`, the gradient behind
-/// the active proxy? Only for a freeform gradient on art: the one the active tool paints with, and
-/// the default for new art shown with nothing selected, lie on no object, so their stops stand for
-/// their colors, as in the Color panel.
+/// the active proxy ([`proxy_edits_points`])?
 pub(crate) fn edits_points(app: &VectorcraftApp, g: &GradientPaint) -> bool {
-    let on_art = app.session.active().is_some_and(|st| !st.selection.subjects().is_empty());
-    g.gradient.kind == GradientKind::Freeform && on_art && !app.session.tool_paints(!app.session.fill_active)
+    proxy_edits_points(app, g, !app.session.fill_active)
+}
+
+/// Does a color picked for `g`, the gradient behind the Fill (`stroke` false) or Stroke proxy, go
+/// to one of its points? Only for a freeform gradient on art: the one the active tool paints with,
+/// and the default for new art, shown with no art selected (a targeted empty layer has none), lie
+/// on no object, so their stops stand for their colors, as in the Color panel.
+pub(crate) fn proxy_edits_points(app: &VectorcraftApp, g: &GradientPaint, stroke: bool) -> bool {
+    let s = &app.session;
+    // With no objects, a targeted layer's own appearance row can still be the proxy's source.
+    let on_art = || s.active().is_some_and(|st| !st.selection.objects.is_empty()) || s.proxy_source_id(stroke).is_some();
+    g.gradient.kind == GradientKind::Freeform && !s.tool_paints(stroke) && on_art()
 }
 
 /// The gradient behind the active proxy.
@@ -663,6 +685,17 @@ pub(crate) fn set_stops(app: &mut VectorcraftApp, stops: &[GradientStop], select
 /// picked there: the stops keep the color models given, in a CMYK document too.
 pub(crate) fn set_stops_keeping_models(app: &mut VectorcraftApp, stops: &[GradientStop], select: Option<usize>, phase: Live) {
     write_stops(app, json!({ "stops": stops_json(stops), "keepModel": true }), select, phase);
+}
+
+/// Write `stops` to the gradient behind the active proxy (live while dragging), as [`set_stops`] does without a stop to
+/// select, and return the edit's error. With `keep_model`, the stops keep the color models given, as
+/// [`set_stops_keeping_models`] does.
+pub(crate) fn try_set_stops(app: &mut VectorcraftApp, stops: &[GradientStop], keep_model: bool, phase: Live) -> Result<(), String> {
+    let mut params = json!({ "stops": stops_json(stops), "stroke": !app.session.fill_active });
+    if keep_model {
+        params["keepModel"] = json!(true);
+    }
+    super::try_live_run(app, "Gradient", "paint.editGradient", params, phase)
 }
 
 /// Edit one stop on each targeted paint, selecting `select` when the gesture ends.
@@ -832,9 +865,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui) {
     let points = is_grad && edits_points(app, &g);
     if hidden {
         if !points {
-            if is_grad {
-                announce_location_changes(app, ui);
-            }
+            let g = settle_location_changes(app, ui, g, is_grad);
             stops_editor(app, ui, &g, is_grad);
         }
         return;
@@ -843,7 +874,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui) {
         presets_picker(app, ui, is_grad.then_some(&g));
     }
     // How the gradient lies on the stroke behind the Stroke proxy (a linear or radial one).
-    let stroke_mode = (!app.session.fill_active && is_grad && !freeform).then(|| app.session.shown_stroke().map(|st| st.gradient_mode)).flatten();
+    let stroke_mode = (!app.session.fill_active && is_grad && !freeform).then(|| app.session.proxy_stroke_mode()).flatten();
     let modes = icon_entries([
         (StrokeGradientMode::Within, "dc-grad-stroke-within", tl!("Gradient within stroke")),
         (StrokeGradientMode::Along, "dc-grad-stroke-along", tl!("Gradient along stroke")),
@@ -866,9 +897,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui) {
     // their fields.
     if freeform {
         draw_row(app, ui, shown_points(&g).mode);
-        if is_grad {
-            announce_location_changes(app, ui);
-        }
+        let g = settle_location_changes(app, ui, g, is_grad);
         stops_editor(app, ui, &g, is_grad);
         host_fields(app, ui, &g.gradient, is_grad);
         return;
@@ -893,9 +922,7 @@ fn body(app: &mut VectorcraftApp, ui: &mut Ui) {
             aspect_field(app, ui, &g, placed);
         });
     });
-    if is_grad {
-        announce_location_changes(app, ui);
-    }
+    let g = settle_location_changes(app, ui, g, is_grad);
     stops_editor(app, ui, &g, is_grad);
     host_fields(app, ui, &g.gradient, is_grad);
     // Dither applies to gradient fills only: off and dimmed behind the Stroke proxy.

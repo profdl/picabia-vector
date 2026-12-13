@@ -31,7 +31,7 @@ pub(crate) const MAC_LABELS: &[&str] =
     &["Settings", "Appearance", "Services", "Hide VectorCraft", "Hide Others", "Show All", "Minimize", "Zoom", "Bring All to Front"];
 
 /// The tooltip of a row that is not built yet.
-const TODO_TOOLTIP: &str = "Coming soon — tracked in the parity plan";
+pub(crate) const TODO_TOOLTIP: &str = "Coming soon — tracked in the parity plan";
 
 /// The menus as the frame reads them.
 #[derive(Default)]
@@ -124,7 +124,7 @@ fn rows_key(app: &VectorcraftApp, input: Option<u64>) -> u64 {
         let previewing = d.interaction.as_ref().is_some_and(|it| !it.by_tool());
         (d.uid, revision, previewing, d.history.undo.len(), d.history.redo.len(), d.transparency_grid, d.print_tiling).hash(&mut h);
     }
-    (app.system_paste, app.last_effect.is_some(), app.ui.recent_files.len(), app.ui.recent_files.first(), app.recent_fonts().len()).hash(&mut h);
+    (app.system_paste, app.last_effect.is_some(), app.ui.recent_files.len(), app.ui.recent_files.first(), app.recent_fonts()).hash(&mut h);
     // Apply Last Filter and Last Filter… are named after the filter that ran last.
     app.last_filters.last_id().hash(&mut h);
     app.file_dialog_open().hash(&mut h);
@@ -294,7 +294,7 @@ pub(crate) fn gate_lets(app: &VectorcraftApp, command: &CommandRef) -> bool {
     gate_open(&gate_state(app), command)
 }
 
-fn role(title: &str) -> MenuRole {
+pub(crate) fn role(title: &str) -> MenuRole {
     match title {
         "VectorCraft" => MenuRole::App,
         "File" => MenuRole::File,
@@ -404,11 +404,14 @@ fn rebuild(app: &mut VectorcraftApp, target: Target) {
     };
     row_states(app, &rows, &mut states, &mut checks);
     crate::panels::panel_menu_states(app, &mut states);
+    toolbar_item_states(app, &mut states, &mut checks);
 
     app.menus.rows = Some(rows);
     app.menus.bar = MenuBar::new(menus);
     lay_out(app, target);
-    app.menus.states.edit(|s| *s = states);
+    if *app.menus.states != states {
+        app.menus.states.edit(|s| *s = states);
+    }
 }
 
 /// What the catalog's rows are made from: the editor's entries, the platform, the actions' function keys, the menu
@@ -542,6 +545,22 @@ fn row_states(app: &VectorcraftApp, rows: &CatalogRows, states: &mut CommandStat
     }
 }
 
+/// The state of the menu bar's items that toolbars made with New Toolbar hold, where no row sets it: a "…" item with
+/// params of its own, whose button opens its dialog.
+fn toolbar_item_states(app: &VectorcraftApp, states: &mut CommandStates, checks: &mut Checks) {
+    if app.ui.custom_toolbars.iter().all(|bar| bar.commands.is_empty()) {
+        return;
+    }
+    let items = crate::custom_toolbars::items::menu_bar_items();
+    let held = app.ui.custom_toolbars.iter().flat_map(|bar| &bar.commands);
+    for item in held.filter_map(|id| items.find(id)).filter(|item| item.built()) {
+        let run = item.run();
+        if states.get(&run).is_none() {
+            states.set(run, row_state(app, &item.command, &item.label, checks));
+        }
+    }
+}
+
 /// What [`why_off`] answered for each command id during one rebuild. The answer depends on the id and the app's state,
 /// not on the row's params, so the rows that share an id (Effect's dialogs, Window's panels, the interface languages)
 /// run their command's check once.
@@ -660,11 +679,12 @@ impl Build<'_> {
             Node::Heading(text) => Node::Heading(self.title(&text, true)),
             // A plug-in's submenu shows its name as it is, as its items do, and so does a subfolder of
             // the Scripts folder.
-            Node::Submenu { label, children, role, platforms, .. } => {
+            Node::Submenu { label, children, role, platforms, open_with_disabled_children, .. } => {
                 let named = holds_plugin_commands(&children) || crate::scripts_menu::is_folder(&children);
                 let shown = self.title(&label, !named);
                 let translated = shown != label;
-                let mut submenu = Node::submenu(shown, self.nodes(children)).platforms(platforms);
+                let mut submenu =
+                    Node::submenu(shown, self.nodes(children)).platforms(platforms).open_with_disabled_children(open_with_disabled_children);
                 if translated {
                     submenu = submenu.english(label);
                 }
@@ -831,6 +851,23 @@ mod tests {
         assert_eq!(remade, 0, "11 rebuilds after edits and selection changes made the catalog's rows again");
         assert!(app.menus.states.get(&CommandRef::new("edit.undo")).is_some_and(CommandState::is_enabled), "the states follow the edits");
         assert!(app.menus.states.get(&CommandRef::new("object.group")).is_some_and(CommandState::is_enabled));
+    }
+
+    #[test]
+    fn rebuilding_the_menu_only_publishes_changed_command_states() {
+        let (mut app, _) = app_with_document();
+        let fonts = vectorcraft_text::FontDb::global();
+        let _steady = (vectorcraft_text::test_fonts::steady_fonts(fonts), vectorcraft_plugins::steady::steady_plugins());
+        let target = app.menus.target.unwrap();
+        rebuild(&mut app, target);
+        let revision = app.menus.states.revision();
+        rebuild(&mut app, target);
+        assert_eq!(app.menus.states.revision(), revision);
+
+        app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 50, "height": 50})).unwrap();
+        rebuild(&mut app, target);
+        assert_ne!(app.menus.states.revision(), revision);
+        assert!(app.menus.states.get(&CommandRef::new("edit.undo")).is_some_and(CommandState::is_enabled));
     }
 
     /// A new Scripts revision that leaves the menu's rows as they were (the note before the first listing, or a read

@@ -757,7 +757,7 @@ fn refresh(app: &VectorcraftApp, ctx: &egui::Context, id: DialogId, target: &Tar
     dialogs.with(|host| {
         if let Some(popover) = host.get_mut_by_id::<GradientStopPopover>(id) {
             (popover.at, popover.feed) = (at, Some(feed));
-            popover.panel = app.ui.color_panel;
+            popover.panel = crate::panels::color::Place::Popup.settings(&app.ui);
             // This panel edits the active stop/point, never the other paint behind the proxy.
             popover.panel.background = false;
         }
@@ -2408,7 +2408,7 @@ mod tests {
 
     /// Drags the popover's Black slider most of the way down, lightening the color it edits.
     fn drag_black(panel: &mut crate::tests::panel_harness::Panel) {
-        let black = panel.rect_role("Black", craft::ui::contract::Role::SLIDER);
+        let black = panel.part_rect_role("Black", craft::ui::contract::Role::SLIDER, craft::behavior::PartKey::new("groove")).unwrap();
         let along = |f: f32| egui::pos2(black.left() + f * black.width(), black.center().y);
         panel.drag_between(along(0.95), along(0.05), Modifiers::NONE);
         panel.frame();
