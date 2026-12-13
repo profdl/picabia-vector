@@ -438,6 +438,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
     // The body scrolls above the footer, which stays pinned, so the footer covers none of the body in a short group.
     let mut picabia = crate::picabia::params_panel::Section::of(app); // PICABIA: Picabia's parameters (numbers and texts modifier fields bind to)
     Stack::new().fill().scroll(Scroll::vertical()).footer(|ui, _| pressed = footer(ui, &states)).show(ui, |ui, _| {
+        picabia.show(ui); // PICABIA: above the table, which fills the panel
         data_set_bar(ui, &rows.sets, (doc_uid, reverts), &mut acts);
         variable_table(ui, &rows.vars, sort, &states, doc_uid, &mut acts);
         Text::new(tl!("Data Sets")).role(TypeRole::Heading).show(ui);
