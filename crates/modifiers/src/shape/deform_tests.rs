@@ -379,7 +379,7 @@ fn guides_and_non_paths_are_left_alone_with_a_note() {
 #[test]
 fn ruler_guides_are_left_alone_without_a_note() {
     let out = evaluate(&stack(json!([{"id": "d", "kind": "deform", "mode": "bend"}])), Rect::new(0.0, 0.0, 100.0, 100.0));
-    let ruler = Node::new(NodeId(3), NodeKind::RulerGuide { vertical: true, pos: 50.0, artboard: None });
+    let ruler = Node::new(NodeId(3), NodeKind::RulerGuide { vertical: true, pos: 50.0, angle: 0.0, artboard: None });
     let mut g = Node::group(NodeId(2), vec![std::sync::Arc::new(node(rect(Rect::new(0.0, 0.0, 100.0, 20.0)))), std::sync::Arc::new(ruler.clone())]);
     let mut sh = Shaper::new(&out);
     sh.source(&mut g);
