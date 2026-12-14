@@ -24,7 +24,7 @@ craft-codepage = { workspace = true }
 craft-docpath = { workspace = true }
 craft-proof = { workspace = true }
 craft-geom = { workspace = true }
-write-fonts = "0.48.1"
+write-fonts = "0.56.0"
 brotli = { version = "9.1", default-features = false, features = ["std"] }
 ttf-parser = "0.25.1"
 harfrust = { workspace = true }
