@@ -83,6 +83,7 @@ impl Session {
             selection_at_lend: None,
             lent_selection: None,
             last_selection_tool: None,
+            lent_selection_override: None,
             last_part_selection_tool: None,
             press_lent: None,
             behind_armed: None,
@@ -198,6 +199,8 @@ impl Session {
             search_threads: None,
             link_stamps: Default::default(),
             link_scan: None,
+            plate_scan: None,
+            plate_scan_requested: false,
             global_edit_options: Default::default(),
             picabia: Default::default(), // PICABIA: Picabia session state.
             select_similar: crate::cmd::SIMILAR[0].0,

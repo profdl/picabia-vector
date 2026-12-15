@@ -66,6 +66,12 @@ pub struct Prefs {
     /// General › Double-Click Adds Anchor Points: on, a plain double-click on a path segment with
     /// Direct Selection adds an anchor there. Off (the default), the double-click adds nothing.
     pub double_click_adds_anchor_points: bool,
+    /// General › Ease Arc Ends Toward the Chord: the default of the `easeEnds` param of
+    /// `shape.arc` (the Arc tool's drag and its dialog). On, an open arc with a slope between 0 and
+    /// 100 (either sign) is its quarter-ellipse arc blended with the straight chord between its ends,
+    /// in proportion to how far the slope is from 100, so each end leaves partly along the chord.
+    /// Off (the default), each end leaves along its base axis.
+    pub ease_arc_ends: bool,
     pub use_precise_cursors: bool,
     pub show_tool_tips: bool,
     /// General › Show Tool Cards: with tool tips on, a tool button's tool tip is a card with what the
@@ -124,6 +130,8 @@ pub struct Prefs {
     pub scrub_numeric_fields: bool,
     /// A two-finger rotation on a Mac trackpad turns the view about the pointer once it reaches 5°.
     pub trackpad_rotate_view: bool,
+    /// Space pans with pointer motion alone instead of requiring a drag, off by default.
+    pub pan_with_space_without_click: bool,
     /// A single-key tool shortcut held down chooses its tool until the key is let go, and then the
     /// tool active before comes back; a quick press chooses the tool for good.
     pub hold_tool_keys: bool,
@@ -154,6 +162,7 @@ pub struct Prefs {
     pub select_inside_unfilled_shapes: bool,
     pub snap_to_point_tolerance: f64,
     pub ctrl_click_selects_behind: bool,
+    pub keep_drawing_tool_during_selection_hold: bool,
     pub zoom_to_selection: bool,
     pub move_locked_with_artboard: bool,
     /// Selection & Anchor Display › Keep Handle Angles When Reshaping Segments: the default of the
@@ -279,6 +288,9 @@ pub struct Prefs {
     pub ui_tool_icons: String,
     pub open_documents_as_tabs: bool,
     pub large_tabs: bool,
+    /// User Interface › Document Tabs › Regular-Width Tab Titles. Off by default. This changes standard-size tab titles
+    /// to the semibold label face on builds that embed the condensed tab-title face.
+    pub regular_width_tab_titles: bool,
     pub ui_scaling: f64,
     pub scale_cursor_with_ui: bool,
     /// UI language: `auto` (follow the system locale) or a language code such as `en`, `zh-hant`.
@@ -658,6 +670,7 @@ impl Default for Prefs {
             interpolate_control_points: false,
             delete_keeps_paths_joined: false,
             double_click_adds_anchor_points: false,
+            ease_arc_ends: false,
             use_precise_cursors: false,
             show_tool_tips: true,
             show_tool_cards: false,
@@ -686,6 +699,7 @@ impl Default for Prefs {
             alt_selects_menu_bar: false,
             scrub_numeric_fields: true,
             trackpad_rotate_view: true,
+            pan_with_space_without_click: false,
             hold_tool_keys: true,
             hold_shortcuts: false,
             key_hold_delay: KEY_HOLD_DELAY,
@@ -698,6 +712,7 @@ impl Default for Prefs {
             select_inside_unfilled_shapes: false,
             snap_to_point_tolerance: 2.0,
             ctrl_click_selects_behind: true,
+            keep_drawing_tool_during_selection_hold: false,
             zoom_to_selection: true,
             move_locked_with_artboard: false,
             reshape_keeps_handle_angles: false,
@@ -777,6 +792,7 @@ impl Default for Prefs {
             ui_tool_icons: s("classic"),
             open_documents_as_tabs: true,
             large_tabs: false,
+            regular_width_tab_titles: false,
             ui_scaling: 1.0,
             scale_cursor_with_ui: false,
             interface_language: s("auto"),

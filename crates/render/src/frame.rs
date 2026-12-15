@@ -31,8 +31,9 @@ impl std::hash::Hasher for PtrHasher {
 
 pub(crate) type PtrMap<K, V> = HashMap<K, V, std::hash::BuildHasherDefault<PtrHasher>>;
 
-/// Source node, effect slot, ink plane and whether its editor marks paint neutrally.
-pub(crate) type RasterKey = (usize, usize, Ink, bool);
+/// Source node, effect slot, ink plane, whether its editor marks paint neutrally and whether a
+/// transparent Bitmap effect around it paints its ink passes ([`Renderer::raster_key`]).
+pub(crate) type RasterKey = (usize, usize, Ink, bool, bool);
 
 /// The key of a cached stroke outline: ([`Renderer::stroke_owner`] of what owns the stroke, the
 /// stroke's place in it, width bits, tolerance level).
@@ -94,8 +95,8 @@ pub(crate) struct GeomEntry {
 /// A clipping path (kept alive so its address can't be reused) and the region it clips to.
 pub(crate) type ClipEntry = (Arc<Node>, Option<Arc<(BezPath, FillRule)>>);
 
-/// A clipping path (kept alive) and what it paints: its fills and its strokes ([`Node::clip_paint`]).
-pub(crate) type ClipPaintEntry = (Arc<Node>, Option<Arc<Node>>, Option<Arc<Node>>);
+/// A clipping path (kept alive) and what it paints: its background, fills and strokes ([`Node::clip_paint`]).
+pub(crate) type ClipPaintEntry = (Arc<Node>, Option<Arc<Node>>, Option<Arc<Node>>, Option<Arc<Node>>);
 
 /// An object with effects (kept alive), the art drawn for it ([`Renderer::fx_art`]), and, when that
 /// art can be made from evaluated live objects (`fx::evaluates_live`) or from type, symbol art or

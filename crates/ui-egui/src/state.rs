@@ -833,6 +833,10 @@ pub struct UiState {
     /// restart with no way out).
     #[serde(skip)]
     pub screen_mode: u8,
+    /// The first of the two Escapes in a row that reset a rotated view while a tool other than Rotate View is
+    /// selected ([`crate::shortcuts::escape`]). Not saved.
+    #[serde(skip)]
+    pub(crate) rotation_escape: Option<crate::shortcuts::RotationEscape>,
     /// Window › Arrange › Tile: the open documents share the document area, one pane each, until
     /// Consolidate All Windows. Not saved: the reference app does not save windows with a document.
     #[serde(skip)]
@@ -1668,6 +1672,7 @@ impl Default for UiState {
             palette_query: String::new(),
             palette_toggled: false,
             screen_mode: 0,
+            rotation_escape: None,
             tiled: false,
             tile_layout: crate::canvas::TileLayout::Grid,
             floating: Vec::new(),
