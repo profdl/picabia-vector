@@ -141,6 +141,7 @@ pub(super) fn encode(cmd: &str, f: &Format, doc: &Document, p: &Value) -> Result
     for b in boards {
         let one = super::save::artboard_doc(doc, b);
         let (full, placed) = crate::cmd::place::document::full_documents(&one);
+        let _reads = full.use_prepared_placed_reads();
         let mut d = full.into_owned();
         if let Some(w) = crate::cmd::picabia_modifier::bake_copies(&mut d) {
             note(&mut enc.warnings, &w); // PICABIA: modifier copies as plain objects
