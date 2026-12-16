@@ -102,7 +102,7 @@ impl ColorVisitor for Pass<'_> {
     fn color(&mut self, c: Color) -> Color {
         self.r.shifted(c, None, self.s)
     }
-    fn image(&mut self, _key: &str) -> Option<String> {
+    fn image(&mut self, _key: &str, _embedded_profile: bool) -> Option<String> {
         // Images' pixels keep their colours.
         None
     }
