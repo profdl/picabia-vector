@@ -46,6 +46,10 @@ PICABIA: physics (crates/physics) uses the rapier2d crate (https://rapier.rs, Di
 License 2.0) unmodified, with parry2d and nalgebra (Apache-2.0) and their dependencies (MIT,
 Apache-2.0, Zlib or dual licensed); see their crate metadata.
 
+The Finder extensions use objc2-quick-look-thumbnailing, objc2-quick-look-ui and
+objc2-uniform-type-identifiers from https://github.com/madsmtm/objc2, licensed under
+Zlib OR Apache-2.0 OR MIT.
+
 linesweeper 0.5.0 (MIT OR Apache-2.0) is fetched from https://github.com/storytold/craft-libs at
 revision 481f66d287b2a06845f3667a19daf35f0fe958ed. The copy in craft-libs' vendor/linesweeper is
 the crates.io package with no file changed, and it keeps the package's LICENSE-MIT and
