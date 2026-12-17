@@ -95,7 +95,8 @@ impl Renderer {
         if !collect_flat
             && let Some(e) = self.geom.get_mut(&key)
             && Arc::ptr_eq(&e.node, a)
-            && !crate::picabia::holds_targets(a) // PICABIA: what holds a copy-to-shape source follows its target
+            && !crate::picabia::holds_targets(a)
+        // PICABIA: what holds a copy-to-shape source follows its target
         {
             e.stamp = self.stamp;
             return e.bounds;
